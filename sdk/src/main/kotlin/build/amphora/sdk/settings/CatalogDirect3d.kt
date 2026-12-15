@@ -403,7 +403,7 @@ internal fun MutableList<SettingSpec>.addOpenGlSettings() {
                 summary = "Run the wrapper's asynchronous high-quality BCn-to-ASTC refinement stage.",
                 summaryRes = R.string.amphora_set_wrapper_bcn_hq_summary,
                 rationale =
-                    "Enabled by default in the wrapper. Disable only to reduce background CPU work if texture quality " +
+                    "Enabled by default in the wrapper. Disable only to reduce background CPU work if texture " +
                     "refinement causes contention; the fast GPU upload path remains available.",
                 rationaleRes = R.string.amphora_set_wrapper_bcn_hq_rationale,
                 verify = "WRAPPER_BCN_HQ in Effective Config; wrapper logs can confirm initialization.",
