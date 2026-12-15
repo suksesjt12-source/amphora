@@ -441,7 +441,7 @@ class EffectiveConfigTest {
         )
         assertEquals(
             listOf(
-                ConfigEntry("dxvk.numCompilerThreads", "4", "d3d.compilerThreads"),
+                ConfigEntry("dxvk.numCompilerThreads", "2", "d3d.compilerThreads"),
                 ConfigEntry("d3d9.samplerAnisotropy", "8", "d3d.anisotropy"),
                 ConfigEntry("d3d11.samplerAnisotropy", "8", "d3d.anisotropy"),
                 ConfigEntry("dxgi.maxFrameLatency", "1", "d3d.maxFrameLatency"),
