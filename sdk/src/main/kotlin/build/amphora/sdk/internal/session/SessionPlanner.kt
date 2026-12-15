@@ -8,8 +8,8 @@ import build.amphora.sdk.engine.Component
 import build.amphora.sdk.engine.FixIniPatch
 import build.amphora.sdk.engine.InstalledRuntime
 import build.amphora.sdk.engine.Recipe
-import build.amphora.sdk.internal.AmphoraPaths
 import build.amphora.sdk.internal.AmphoraLog
+import build.amphora.sdk.internal.AmphoraPaths
 import build.amphora.sdk.internal.container.DriveMount
 import build.amphora.sdk.internal.container.InstallScriptParser
 import build.amphora.sdk.internal.container.PrefixDrives
@@ -105,8 +105,8 @@ internal class SessionPlanner(
                 "vulkan=${selectedDriver?.backend ?: "runtime-default"} " +
                 "hal=${selectedHal?.name ?: "runtime-default"} halExists=${selectedHal?.isFile ?: false} " +
                 "display=${hostHz}Hz effectiveDisplay=${effectiveDisplayHz}Hz " +
-                "frameRateSetting=${requestedFrameRate} envFrameRate=${plannedEnv["DXVK_FRAME_RATE"] ?: "unset"} " +
-                "dxvkHud=${plannedEnv["DXVK_HUD"] ?: "unset"}"
+                "frameRateSetting=$requestedFrameRate envFrameRate=${plannedEnv["DXVK_FRAME_RATE"] ?: "unset"} " +
+                "dxvkHud=${plannedEnv["DXVK_HUD"] ?: "unset"}",
         )
         val config =
             EffectiveConfig.build(
