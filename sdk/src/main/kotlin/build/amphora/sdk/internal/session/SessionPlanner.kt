@@ -9,6 +9,7 @@ import build.amphora.sdk.engine.FixIniPatch
 import build.amphora.sdk.engine.InstalledRuntime
 import build.amphora.sdk.engine.Recipe
 import build.amphora.sdk.internal.AmphoraPaths
+import build.amphora.sdk.internal.AmphoraLog
 import build.amphora.sdk.internal.container.DriveMount
 import build.amphora.sdk.internal.container.InstallScriptParser
 import build.amphora.sdk.internal.container.PrefixDrives
@@ -88,18 +89,29 @@ internal class SessionPlanner(
                 ?: hostHz
         val (gpuName, adreno) = gpu()
         val selectedDriver = VulkanDriverRouter.select(runtime, gpuName, adreno)
+        val requestedFrameRate = resolved.items.firstOrNull { it.spec.id == "display.frameRate" }?.value ?: "screen"
+        val selectedHal = selectedDriver?.halFile
+        val plannedEnv = engineEnv(
+            paths,
+            runtime,
+            prefixDir,
+            cacheDir,
+            recordShaders = playGame != null,
+            selectedDriver = selectedDriver,
+            displayHz = effectiveDisplayHz,
+        )
+        AmphoraLog.i(
+            "render-plan gpu=${gpuName ?: "unknown"} adreno=${adreno ?: "none"} " +
+                "vulkan=${selectedDriver?.backend ?: "runtime-default"} " +
+                "hal=${selectedHal?.name ?: "runtime-default"} halExists=${selectedHal?.isFile ?: false} " +
+                "display=${hostHz}Hz effectiveDisplay=${effectiveDisplayHz}Hz " +
+                "frameRateSetting=${requestedFrameRate} envFrameRate=${plannedEnv["DXVK_FRAME_RATE"] ?: "unset"} " +
+                "dxvkHud=${plannedEnv["DXVK_HUD"] ?: "unset"}"
+        )
         val config =
             EffectiveConfig.build(
                 resolved,
-                engineEnv(
-                    paths,
-                    runtime,
-                    prefixDir,
-                    cacheDir,
-                    recordShaders = playGame != null,
-                    selectedDriver = selectedDriver,
-                    displayHz = effectiveDisplayHz,
-                ),
+                plannedEnv,
                 playGame?.detectedAppId,
                 engineDllOverrides(runtime, prefixDir),
                 extraEnv = extras.env,
