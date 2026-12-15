@@ -583,12 +583,6 @@
     <string name="amphora_menu_profile_invalid">剪贴板中没有有效的 Amphora 控制方案</string>
 
     <!-- Runtime components and Vulkan wrapper settings -->
-    <string name="amphora_component_wine" translatable="false">Wine</string>
-    <string name="amphora_component_fex" translatable="false">FEX</string>
-    <string name="amphora_component_dxvk" translatable="false">DXVK</string>
-    <string name="amphora_component_vkd3d" translatable="false">vkd3d-proton</string>
-    <string name="amphora_group_d3d_title" translatable="false">Direct3D</string>
-    <string name="amphora_group_gl_title" translatable="false">Vulkan 封装层与 OpenGL</string>
     <string name="amphora_set_wrapper_bcn_hq_title">BCn 高质量纹理优化</string>
     <string name="amphora_set_wrapper_bcn_hq_summary">运行封装层的异步高质量 BCn 到 ASTC 纹理优化阶段。</string>
     <string name="amphora_set_wrapper_bcn_hq_rationale">封装层默认启用。如果纹理优化造成 CPU 竞争，可关闭以减少后台 CPU 工作；快速 GPU 上传路径仍可用。</string>
