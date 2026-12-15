@@ -581,4 +581,24 @@
     <string name="amphora_menu_profile_copied">已复制当前游戏的键位与布局方案</string>
     <string name="amphora_menu_profile_imported">已导入控制方案并立即生效</string>
     <string name="amphora_menu_profile_invalid">剪贴板中没有有效的 Amphora 控制方案</string>
+
+    <!-- Runtime components and Vulkan wrapper settings -->
+    <string name="amphora_component_wine" translatable="false">Wine</string>
+    <string name="amphora_component_fex" translatable="false">FEX</string>
+    <string name="amphora_component_dxvk" translatable="false">DXVK</string>
+    <string name="amphora_component_vkd3d" translatable="false">vkd3d-proton</string>
+    <string name="amphora_group_d3d_title" translatable="false">Direct3D</string>
+    <string name="amphora_group_gl_title" translatable="false">Vulkan 封装层与 OpenGL</string>
+    <string name="amphora_set_wrapper_bcn_hq_title">BCn 高质量纹理优化</string>
+    <string name="amphora_set_wrapper_bcn_hq_summary">运行封装层的异步高质量 BCn 到 ASTC 纹理优化阶段。</string>
+    <string name="amphora_set_wrapper_bcn_hq_rationale">封装层默认启用。如果纹理优化造成 CPU 竞争，可关闭以减少后台 CPU 工作；快速 GPU 上传路径仍可用。</string>
+    <string name="amphora_set_wrapper_bcn_hq_verify">在有效配置中检查 WRAPPER_BCN_HQ；封装层日志可确认初始化状态。</string>
+    <string name="amphora_set_wrapper_bcn_threads_title">BCn 高质量处理线程数</string>
+    <string name="amphora_set_wrapper_bcn_threads_summary">后台 ASTC 纹理优化编码线程数。</string>
+    <string name="amphora_set_wrapper_bcn_threads_rationale">封装层默认使用两个线程。移动设备可尝试一个线程以减少 CPU 竞争，但纹理优化速度也可能降低。请在同一游戏中比较帧时间稳定性和纹理质量。</string>
+    <string name="amphora_set_wrapper_bcn_threads_verify">在有效配置中检查 WRAPPER_BCN_HQ_THREADS。</string>
+    <string name="amphora_set_wrapper_bcn_cpu_title">强制使用 CPU BCn 回退</string>
+    <string name="amphora_set_wrapper_bcn_cpu_summary">强制使用 CPU 而不是封装层的 GPU 路径转换 BCn 纹理。</string>
+    <string name="amphora_set_wrapper_bcn_cpu_rationale">仅用于诊断。日常使用请保持关闭；强制 CPU 转换可能增加 CPU 负载并降低性能。</string>
+
 </resources>
