@@ -403,7 +403,7 @@ internal fun MutableList<SettingSpec>.addOpenGlSettings() {
                 summary = "Run the wrapper's asynchronous high-quality BCn-to-ASTC refinement stage.",
                 summaryRes = R.string.amphora_set_wrapper_bcn_hq_summary,
                 rationale =
-                    "Enabled by default in the wrapper. Disable only to reduce background CPU work if texture " +
+                "Enabled by default in the wrapper. Disable only to reduce background CPU work if texture " +
                     "refinement causes contention; the fast GPU upload path remains available.",
                 rationaleRes = R.string.amphora_set_wrapper_bcn_hq_rationale,
                 verify = "WRAPPER_BCN_HQ in Effective Config; wrapper logs can confirm initialization.",
@@ -434,7 +434,7 @@ internal fun MutableList<SettingSpec>.addOpenGlSettings() {
                 summary = "Number of background ASTC refinement encoder threads.",
                 summaryRes = R.string.amphora_set_wrapper_bcn_threads_summary,
                 rationale =
-                    "The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; " +
+                "The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; " +
                     "it may reduce contention but can also slow texture refinement. Compare frame pacing and texture " +
                     "quality on the same game.",
                 rationaleRes = R.string.amphora_set_wrapper_bcn_threads_rationale,
@@ -459,7 +459,7 @@ internal fun MutableList<SettingSpec>.addOpenGlSettings() {
                 summary = "Force BCn texture conversion onto the CPU instead of the wrapper's GPU path.",
                 summaryRes = R.string.amphora_set_wrapper_bcn_cpu_summary,
                 rationale =
-                    "Diagnostic fallback only. Keep disabled for normal use; forcing CPU conversion can increase " +
+                "Diagnostic fallback only. Keep disabled for normal use; forcing CPU conversion can increase " +
                     "CPU load and reduce performance.",
                 rationaleRes = R.string.amphora_set_wrapper_bcn_cpu_rationale,
             ),
