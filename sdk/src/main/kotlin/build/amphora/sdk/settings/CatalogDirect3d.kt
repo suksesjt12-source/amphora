@@ -387,6 +387,79 @@ internal fun MutableList<SettingSpec>.addDirect3dSettings() {
 
 internal fun MutableList<SettingSpec>.addOpenGlSettings() {
     val g = SettingGroup.OpenGL
+    // These variables are read directly by Amphora's bundled non-Turnip Vulkan HAL wrapper.
+    // Defaults deliberately match the wrapper: GPU BCn path, HQ stage enabled, two workers.
+    add(
+        SettingSpec(
+            id = "wrapper.bcnHq",
+            group = g,
+            level = SettingLevel.Basic,
+            type = SettingType.Toggle,
+            default = ON,
+            scope = SettingScope.Both,
+            doc = SettingDoc(
+                title = "BCn HQ Texture Refinement",
+                titleRes = R.string.amphora_set_wrapper_bcn_hq_title,
+                summary = "Run the wrapper's asynchronous high-quality BCn-to-ASTC refinement stage.",
+                summaryRes = R.string.amphora_set_wrapper_bcn_hq_summary,
+                rationale = "Enabled by default in the wrapper. Disable only to reduce background CPU work if texture quality refinement causes contention; the fast GPU upload path remains available.",
+                rationaleRes = R.string.amphora_set_wrapper_bcn_hq_rationale,
+                verify = "WRAPPER_BCN_HQ in Effective Config; wrapper logs can confirm initialization.",
+                verifyRes = R.string.amphora_set_wrapper_bcn_hq_verify,
+            ),
+            targets = listOf("WRAPPER_BCN_HQ"),
+            effect = { if (it == OFF) env("WRAPPER_BCN_HQ", "0") },
+        ),
+    )
+    add(
+        SettingSpec(
+            id = "wrapper.bcnHqThreads",
+            group = g,
+            level = SettingLevel.Advanced,
+            type = SettingType.Choice(
+                listOf(
+                    ChoiceOption("1", "1 (Lower CPU contention)"),
+                    ChoiceOption("2", "2 (Wrapper default)"),
+                    ChoiceOption("3", "3"),
+                    ChoiceOption("4", "4"),
+                ),
+            ),
+            default = "2",
+            scope = SettingScope.Both,
+            doc = SettingDoc(
+                title = "BCn HQ Worker Threads",
+                titleRes = R.string.amphora_set_wrapper_bcn_threads_title,
+                summary = "Number of background ASTC refinement encoder threads.",
+                summaryRes = R.string.amphora_set_wrapper_bcn_threads_summary,
+                rationale = "The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; it may reduce contention but can also slow texture refinement. Compare frame pacing and texture quality on the same game.",
+                rationaleRes = R.string.amphora_set_wrapper_bcn_threads_rationale,
+                verify = "WRAPPER_BCN_HQ_THREADS in Effective Config.",
+                verifyRes = R.string.amphora_set_wrapper_bcn_threads_verify,
+            ),
+            targets = listOf("WRAPPER_BCN_HQ_THREADS"),
+            effect = { if (it != "2") env("WRAPPER_BCN_HQ_THREADS", it) },
+        ),
+    )
+    add(
+        SettingSpec(
+            id = "wrapper.bcnForceCpu",
+            group = g,
+            level = SettingLevel.Developer,
+            type = SettingType.Toggle,
+            default = OFF,
+            scope = SettingScope.Game,
+            doc = SettingDoc(
+                title = "Force CPU BCn Fallback",
+                titleRes = R.string.amphora_set_wrapper_bcn_cpu_title,
+                summary = "Force BCn texture conversion onto the CPU instead of the wrapper's GPU path.",
+                summaryRes = R.string.amphora_set_wrapper_bcn_cpu_summary,
+                rationale = "Diagnostic fallback only. Keep disabled for normal use; forcing CPU conversion can increase CPU load and reduce performance.",
+                rationaleRes = R.string.amphora_set_wrapper_bcn_cpu_rationale,
+            ),
+            targets = listOf("WRAPPER_BCN_FORCE_CPU"),
+            effect = { if (it == ON) env("WRAPPER_BCN_FORCE_CPU", "1") },
+        ),
+    )
     add(
         SettingSpec(
             id = "gl.implementation",
