@@ -4,10 +4,10 @@
   "channelSeq": 32,
   "shaderCacheUrl": "https://cache.amphora.build",
   "runtime": {
-    "name": "amphora-wine-11.0-a780ff928603-fex-727948a-gfx-b5f2f1c9",
-    "url": "https://github.com/amphora-build/amphora-engine/releases/download/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-b5f2f1c9/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-b5f2f1c9.tar.xz",
-    "sha256": "b10392b6fa6659cf6a85d26b9ac589c294a220499897583a5d4684b336d96f24",
-    "size": 88337672,
+    "name": "amphora-wine-11.0-a780ff928603-fex-727948a-gfx-20330954",
+    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-20330954/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-20330954.tar.xz",
+    "sha256": "18664670200329bd757fde274b8da28b2f5c896324776f6f501d548ad969438e",
+    "size": 88336520,
     "files": 1802,
     "bytes": 615232672
   },
