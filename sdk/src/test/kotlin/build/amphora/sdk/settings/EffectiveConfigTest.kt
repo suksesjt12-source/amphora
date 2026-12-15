@@ -535,6 +535,28 @@ class EffectiveConfigTest {
         )
     }
 
+    @Test
+    fun `Vulkan wrapper BCn controls map to the wrapper environment variables`() {
+        val defaults = build()
+        assertNull(defaults.envMap()["WRAPPER_BCN_HQ"])
+        assertNull(defaults.envMap()["WRAPPER_BCN_HQ_THREADS"])
+        assertNull(defaults.envMap()["WRAPPER_BCN_FORCE_CPU"])
+
+        val tuned = build(
+            game = mapOf(
+                "wrapper.bcnHq" to "off",
+                "wrapper.bcnHqThreads" to "1",
+                "wrapper.bcnForceCpu" to "on",
+            ),
+        )
+        assertEquals("0", tuned.envMap()["WRAPPER_BCN_HQ"])
+        assertEquals("1", tuned.envMap()["WRAPPER_BCN_HQ_THREADS"])
+        assertEquals("1", tuned.envMap()["WRAPPER_BCN_FORCE_CPU"])
+        assertEquals("wrapper.bcnHq", tuned.env.single { it.name == "WRAPPER_BCN_HQ" }.origin)
+        assertEquals("wrapper.bcnHqThreads", tuned.env.single { it.name == "WRAPPER_BCN_HQ_THREADS" }.origin)
+        assertEquals("wrapper.bcnForceCpu", tuned.env.single { it.name == "WRAPPER_BCN_FORCE_CPU" }.origin)
+    }
+
     private fun build(
         global: Map<String, String> = emptyMap(),
         game: Map<String, String> = emptyMap(),
