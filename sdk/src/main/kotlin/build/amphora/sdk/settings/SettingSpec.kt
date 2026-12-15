@@ -77,10 +77,10 @@ public enum class SettingGroup(
         R.string.amphora_group_d3d_summary,
     ),
     OpenGL(
-        "OpenGL",
+        "Vulkan Wrapper & OpenGL",
         R.string.amphora_group_gl_title,
-        "GL",
-        "Zink running on Turnip",
+        "VULKAN",
+        "BCn texture handling in the Vulkan HAL wrapper and Zink/OpenGL compatibility",
         R.string.amphora_group_gl_summary,
     ),
     Translation(
