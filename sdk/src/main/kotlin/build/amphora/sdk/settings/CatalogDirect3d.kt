@@ -387,7 +387,7 @@ internal fun MutableList<SettingSpec>.addDirect3dSettings() {
 internal fun MutableList<SettingSpec>.addOpenGlSettings() {
     val g = SettingGroup.OpenGL
     // These variables are read directly by Amphora's bundled non-Turnip Vulkan HAL wrapper.
-    // Defaults deliberately match the wrapper: GPU BCn path, HQ stage enabled, two workers.
+    // Defaults deliberately match the Android wrapper: GPU BCn path, HQ refinement disabled.
     add(
         SettingSpec(
             id = "wrapper.bcnHq",
@@ -433,9 +433,8 @@ internal fun MutableList<SettingSpec>.addOpenGlSettings() {
                 summary = "Number of background ASTC refinement encoder threads.",
                 summaryRes = R.string.amphora_set_wrapper_bcn_threads_summary,
                 rationale =
-                "The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; " +
-                    "it may reduce contention but can also slow texture refinement. Compare frame pacing and texture " +
-                    "quality on the same game.",
+                "When HQ refinement is enabled, Android uses one background ASTC worker (two on other platforms). " +
+                    "More workers can increase CPU contention; compare frame pacing and texture quality on the same game.",
                 rationaleRes = R.string.amphora_set_wrapper_bcn_threads_rationale,
                 verify = "WRAPPER_BCN_HQ_THREADS in Effective Config.",
                 verifyRes = R.string.amphora_set_wrapper_bcn_threads_verify,
