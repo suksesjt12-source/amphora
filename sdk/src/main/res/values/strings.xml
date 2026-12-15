@@ -590,7 +590,7 @@
     <string name="amphora_menu_profile_imported">Profile imported and applied</string>
     <string name="amphora_menu_profile_invalid">No valid Amphora profile in clipboard</string>
     <string name="amphora_set_wrapper_bcn_hq_title">BCn HQ Texture Refinement</string>
-    <string name="amphora_set_wrapper_bcn_hq_summary">Run the wrapper&apos;s asynchronous high-quality BCn-to-ASTC refinement stage.</string>
+    <string name="amphora_set_wrapper_bcn_hq_summary">Run the wrapper\\'s asynchronous high-quality BCn-to-ASTC refinement stage.</string>
     <string name="amphora_set_wrapper_bcn_hq_rationale">Enabled by default in the wrapper. Disable only to reduce background CPU work if texture quality refinement causes contention; the fast GPU upload path remains available.</string>
     <string name="amphora_set_wrapper_bcn_hq_verify">WRAPPER_BCN_HQ in Effective Config; wrapper logs can confirm initialization.</string>
     <string name="amphora_set_wrapper_bcn_threads_title">BCn HQ Worker Threads</string>
@@ -598,6 +598,6 @@
     <string name="amphora_set_wrapper_bcn_threads_rationale">The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; it may reduce contention but can also slow texture refinement. Compare frame pacing and texture quality on the same game.</string>
     <string name="amphora_set_wrapper_bcn_threads_verify">WRAPPER_BCN_HQ_THREADS in Effective Config.</string>
     <string name="amphora_set_wrapper_bcn_cpu_title">Force CPU BCn Fallback</string>
-    <string name="amphora_set_wrapper_bcn_cpu_summary">Force BCn texture conversion onto the CPU instead of the wrapper&apos;s GPU path.</string>
+    <string name="amphora_set_wrapper_bcn_cpu_summary">Force BCn texture conversion onto the CPU instead of the wrapper\\'s GPU path.</string>
     <string name="amphora_set_wrapper_bcn_cpu_rationale">Diagnostic fallback only. Keep disabled for normal use; forcing CPU conversion can increase CPU load and reduce performance.</string>
 </resources>
