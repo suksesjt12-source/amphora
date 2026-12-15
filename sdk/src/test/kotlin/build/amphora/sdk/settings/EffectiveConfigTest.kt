@@ -415,14 +415,14 @@ class EffectiveConfigTest {
     }
 
     @Test
-    fun `dxvk config settings default to 4 compiler threads and emit keys when customized`() {
+    fun `dxvk config settings default to 2 compiler threads and emit keys when customized`() {
         val withDxvk = setOf(Component.Wine, Component.Dxvk)
         val defaults = build(components = withDxvk)
         assertEquals(
-            listOf(ConfigEntry("dxvk.numCompilerThreads", "4", "d3d.compilerThreads")),
+            listOf(ConfigEntry("dxvk.numCompilerThreads", "2", "d3d.compilerThreads")),
             defaults.dxvkConfig,
         )
-        assertEquals("dxvk.numCompilerThreads = 4", defaults.envMap()["DXVK_CONFIG"])
+        assertEquals("dxvk.numCompilerThreads = 2", defaults.envMap()["DXVK_CONFIG"])
         assertNull(defaults.envMap()["DXVK_CONFIG_FILE"])
 
         val unlimited = build(global = mapOf("d3d.compilerThreads" to "auto"), components = withDxvk)
