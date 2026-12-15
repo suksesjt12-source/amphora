@@ -335,7 +335,7 @@
     <string name="amphora_opt_compiler_unlimited">Auto (DXVK default)</string>
     <string name="amphora_set_compiler_threads_title">Shader Compiler Threads</string>
     <string name="amphora_set_compiler_threads_summary">Maximum background threads DXVK uses to compile shaders.</string>
-    <string name="amphora_set_compiler_threads_rationale">On 8-core mobile SoCs, DXVK\'s default spawns 9 compiler threads that saturate all cores, throttle thermals, and starve render and audio threads. Capping at 4 cuts CPU contention while keeping shader compilation fast.</string>
+    <string name="amphora_set_compiler_threads_rationale">On 8-core mobile SoCs, a 2-thread cap reserves more CPU time for FEX, the game, and the render thread. Raise to 4 or 6 only if shader compilation is the measured bottleneck.</string>
     <string name="amphora_set_compiler_threads_verify">DXVK: Using N compiler threads in session logs.</string>
     <string name="amphora_target_dxvk_compiler_threads">DXVK_CONFIG: dxvk.numCompilerThreads</string>
 
@@ -591,11 +591,11 @@
     <string name="amphora_menu_profile_invalid">No valid Amphora profile in clipboard</string>
     <string name="amphora_set_wrapper_bcn_hq_title">BCn HQ Texture Refinement</string>
     <string name="amphora_set_wrapper_bcn_hq_summary">Run the wrapper\'s asynchronous high-quality BCn-to-ASTC refinement stage.</string>
-    <string name="amphora_set_wrapper_bcn_hq_rationale">Enabled by default in the wrapper. Disable only to reduce background CPU work if texture quality refinement causes contention; the fast GPU upload path remains available.</string>
+    <string name="amphora_set_wrapper_bcn_hq_rationale">Disabled by default for mobile performance: skips asynchronous HQ texture refinement work and keeps the fast GPU upload path. Enable only if you prefer refined textures over CPU headroom.</string>
     <string name="amphora_set_wrapper_bcn_hq_verify">WRAPPER_BCN_HQ in Effective Config; wrapper logs can confirm initialization.</string>
     <string name="amphora_set_wrapper_bcn_threads_title">BCn HQ Worker Threads</string>
     <string name="amphora_set_wrapper_bcn_threads_summary">Number of background ASTC refinement encoder threads.</string>
-    <string name="amphora_set_wrapper_bcn_threads_rationale">The wrapper defaults to two threads. One thread is a conservative experiment for mobile CPUs; it may reduce contention but can also slow texture refinement. Compare frame pacing and texture quality on the same game.</string>
+    <string name="amphora_set_wrapper_bcn_threads_rationale">When HQ refinement is enabled, Android uses one background ASTC worker (two on other platforms). More workers can increase CPU contention; compare frame pacing and texture quality on the same game.</string>
     <string name="amphora_set_wrapper_bcn_threads_verify">WRAPPER_BCN_HQ_THREADS in Effective Config.</string>
     <string name="amphora_set_wrapper_bcn_cpu_title">Force CPU BCn Fallback</string>
     <string name="amphora_set_wrapper_bcn_cpu_summary">Force BCn texture conversion onto the CPU instead of the wrapper\'s GPU path.</string>
