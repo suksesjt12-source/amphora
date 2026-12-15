@@ -354,7 +354,7 @@ class SessionPlannerTest {
 
         // Defaults emit mobile compiler thread cap via DXVK_CONFIG, leaving DXVK_CONFIG_FILE unset
         val defaultPlan = dxvkPlanner.plan(LaunchTarget.Play(game), runtime, NOW)
-        assertEquals("dxvk.numCompilerThreads = 4", defaultPlan.spec.env["DXVK_CONFIG"])
+        assertEquals("dxvk.numCompilerThreads = 2", defaultPlan.spec.env["DXVK_CONFIG"])
         assertNull(defaultPlan.spec.env["DXVK_CONFIG_FILE"])
 
         // Setting d3d.compilerThreads=auto with no other overrides leaves DXVK_CONFIG unset
