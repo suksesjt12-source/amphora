@@ -406,6 +406,7 @@ internal object SessionHost : WindowTree.Events {
         activityStarted = true
         resumeBackgrounded()
         syncGamepadKbmRouting()
+        syncDirectTouchMovementKeepalive()
     }
 
     @MainThread
