@@ -538,7 +538,7 @@ class EffectiveConfigTest {
     @Test
     fun `Vulkan wrapper BCn controls map to the wrapper environment variables`() {
         val defaults = build()
-        assertNull(defaults.envMap()["WRAPPER_BCN_HQ"])
+        assertEquals("0", defaults.envMap()["WRAPPER_BCN_HQ"])
         assertNull(defaults.envMap()["WRAPPER_BCN_HQ_THREADS"])
         assertNull(defaults.envMap()["WRAPPER_BCN_FORCE_CPU"])
 
