@@ -733,6 +733,33 @@ private fun ControlsTab(ui: SessionUi, actions: OverlayActions, onEditKeymap: ()
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textFaint,
             )
+            if (ui.touchMode == TouchMode.Direct) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.amphora_direct_touch_keepalive),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.text,
+                        )
+                        Text(
+                            text = stringResource(R.string.amphora_direct_touch_keepalive_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textFaint,
+                        )
+                    }
+                    AmphoraSwitch(
+                        checked = ui.directTouchMovementKeepalive,
+                        onCheckedChange = actions::setDirectTouchMovementKeepalive,
+                    )
+                }
+            }
             val nativeLabel = stringResource(R.string.amphora_menu_gamepad_mode_native)
             val kbmLabel = stringResource(R.string.amphora_menu_gamepad_mode_kbm)
             if (padConnected) {
