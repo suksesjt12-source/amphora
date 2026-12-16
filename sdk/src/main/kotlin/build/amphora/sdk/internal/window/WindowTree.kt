@@ -207,7 +207,43 @@ internal class WindowTree(
             if (value == TouchMode.Trackpad) {
                 events.onTrackpadCursor(trackpad.currentState(System.currentTimeMillis()))
             }
+            syncDirectTouchMovementKeepalive()
         }
+
+    /**
+     * Experimental input keepalive: emits alternating horizontal pointer moves across the Wine
+     * desktop at 34 ms intervals. It is opt-in and is only active in Direct Touch mode.
+     */
+    var directTouchMovementKeepaliveEnabled: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            syncDirectTouchMovementKeepalive()
+        }
+
+    private var directTouchKeepaliveEdge = false
+    private val directTouchKeepaliveTask =
+        object : Runnable {
+            override fun run() {
+                if (!directTouchMovementKeepaliveEnabled || touchMode != TouchMode.Direct) return
+                val hwnd = desktop?.hwnd ?: pointerTargetHwnd
+                if (hwnd != 0) {
+                    val x = if (directTouchKeepaliveEdge) currentDesktopWidth - 1 else 0
+                    val y = currentDesktopHeight / 2
+                    pointerDispatcher.moveAbs(hwnd, x.coerceAtLeast(0), y.coerceAtLeast(0))
+                    directTouchKeepaliveEdge = !directTouchKeepaliveEdge
+                }
+                mainHandler.postDelayed(this, DIRECT_TOUCH_KEEPALIVE_INTERVAL_MS)
+            }
+        }
+
+    private fun syncDirectTouchMovementKeepalive() {
+        mainHandler.removeCallbacks(directTouchKeepaliveTask)
+        if (directTouchMovementKeepaliveEnabled && touchMode == TouchMode.Direct) {
+            directTouchKeepaliveEdge = false
+            mainHandler.postDelayed(directTouchKeepaliveTask, DIRECT_TOUCH_KEEPALIVE_INTERVAL_MS)
+        }
+    }
 
     val trackpadCursor: TrackpadCursorState get() = trackpad.currentState()
 
@@ -706,7 +742,7 @@ internal class WindowTree(
             event.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER
 
     companion object {
-        const val HWND_MESSAGE: Int = -3 // 0xfffffffd
+        const val DIRECT_TOUCH_KEEPALIVE_INTERVAL_MS: Long = 34L\n        const val HWND_MESSAGE: Int = -3 // 0xfffffffd
         const val SWP_NOZORDER: Int = 0x04
         const val WS_VISIBLE: Int = 0x10000000
         private const val MIN_APP_WINDOW_PX: Int = 64
