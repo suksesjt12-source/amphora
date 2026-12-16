@@ -1,15 +1,15 @@
 {
   "format": 1,
-  "id": "2026.12-m3.33",
-  "channelSeq": 33,
+  "id": "2026.12-m3.34",
+  "channelSeq": 34,
   "shaderCacheUrl": "https://cache.amphora.build",
   "runtime": {
-    "name": "amphora-wine-11.0-a780ff928603-fex-727948a-gfx-9091a9c0",
-    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-9091a9c0/amphora-wine-11.0-a780ff928603-fex-727948a-gfx-9091a9c0.tar.xz",
-    "sha256": "241314b7b54544489ad1edc7a59ba048b8b6dd5d7e317da6c93ae00e81914be9",
-    "size": 88217124,
+    "name": "amphora-wine-11.0-a780ff928603-wp-android-fsync-probe1-fex-727948a-gfx-fa37185b",
+    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/amphora-wine-11.0-a780ff928603-wp-android-fsync-probe1-fex-727948a-gfx-fa37185b/amphora-wine-11.0-a780ff928603-wp-android-fsync-probe1-fex-727948a-gfx-fa37185b.tar.xz",
+    "sha256": "13831233012fdcbc0f88129187d00e96466732cf3c503d8c3fbd3e4a29732e4f",
+    "size": 88225968,
     "files": 1802,
-    "bytes": 615216320
+    "bytes": 615216384
   },
   "mono": {
     "name": "wine-mono",
