@@ -54,6 +54,11 @@ internal class SessionUxPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getInt(KEY_MENU_HINT_COUNT, DEFAULT_MENU_HINT_COUNT)
         set(value) = prefs.edit { putInt(KEY_MENU_HINT_COUNT, value) }
 
+    /** Whether Direct Touch emits periodic pointer movement events while a game is active. */
+    var directTouchMovementKeepalive: Boolean
+        get() = prefs.getBoolean(KEY_DIRECT_TOUCH_KEEPALIVE, false)
+        set(value) = prefs.edit { putBoolean(KEY_DIRECT_TOUCH_KEEPALIVE, value) }
+
     /** Whether the trackpad-mode guide has been shown; it shows once per install. */
     var trackpadGuideShown: Boolean
         get() = prefs.getBoolean(KEY_TRACKPAD_GUIDE_SHOWN, DEFAULT_TRACKPAD_GUIDE_SHOWN)
@@ -89,6 +94,7 @@ internal class SessionUxPrefs(private val prefs: SharedPreferences) {
         private const val KEY_MENU_HANDLE_VISIBLE = "menu_handle_visible"
         private const val KEY_MENU_HINT_COUNT = "menu_hint_count"
         private const val KEY_TRACKPAD_GUIDE_SHOWN = "trackpad_guide_shown"
+        private const val KEY_DIRECT_TOUCH_KEEPALIVE = "direct_touch_movement_keepalive"
 
         private const val DEFAULT_HUD_X = 1f
         private const val DEFAULT_HUD_Y = 0f
