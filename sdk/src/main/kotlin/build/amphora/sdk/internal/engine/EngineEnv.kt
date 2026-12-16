@@ -47,9 +47,12 @@ internal fun engineEnv(
 ).apply {
     // Pass the host IANA timezone id so ntdll resolves the exact Windows TZ Mapping without /etc/localtime.
     timeZoneId?.trim()?.takeIf { it.isNotEmpty() }?.let { put("TZ", it) }
+    // SessionPlanner supplies the detected GPU's route. For callers without GPU context
+    // (e.g. prefix initialization), prefer the bundled vendor-HAL wrapper rather than
+    // silently defaulting every device to the Adreno-only Turnip driver.
+    val effectiveDriver = selectedDriver ?: VulkanDriverRouter.select(runtime, gpu = null, adreno = null)
     runtime.manifest.mesa?.let { mesa ->
-        // Route Adreno 7xx/8xx to Turnip and non-Adreno GPUs to the Vulkan compatibility wrapper.
-        val driver = selectedDriver ?: SelectedVulkanDriver(VulkanBackend.TURNIP, File(runtime.dir, mesa.vulkanDriver))
+        val driver = effectiveDriver ?: SelectedVulkanDriver(VulkanBackend.TURNIP, File(runtime.dir, mesa.vulkanDriver))
         val isWrapper = driver.backend == VulkanBackend.WRAPPER
         put("WINE_ANDROID_VULKAN_HAL", driver.halFile.path)
         if (mesa.wgl != null) {
@@ -81,7 +84,7 @@ internal fun engineEnv(
         }
     }
     if (cacheDir != null) {
-        val isWrapper = selectedDriver?.backend == VulkanBackend.WRAPPER
+        val isWrapper = effectiveDriver?.backend == VulkanBackend.WRAPPER
         val d3dCacheDir = if (isWrapper) File(cacheDir, VulkanDriverRouter.WRAPPER_D3D_SUBDIR) else cacheDir
         val dosCache = dosPath(d3dCacheDir)
         if (runtime.manifest.vkd3d != null) put("VKD3D_SHADER_CACHE_PATH", dosCache)
