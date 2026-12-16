@@ -175,6 +175,7 @@ internal data class SessionUi(
     val hudOpacity: HudOpacity = HudOpacity.Balanced,
     val hudLocked: Boolean = false,
     val touchMode: TouchMode = TouchMode.Direct,
+    val directTouchMovementKeepalive: Boolean = false,
     val overlayMode: VirtualOverlayMode = VirtualOverlayMode.Off,
     val overlayPeekHidden: Boolean = false,
     val kbmPresetId: String = KbmPresets.RTS_ID,
@@ -397,6 +398,7 @@ internal object SessionHost : WindowTree.Events {
     fun onForeground() {
         audio?.onForeground()
         syncGamepadKbmRouting()
+        syncDirectTouchMovementKeepalive()
     }
 
     @MainThread
@@ -411,6 +413,7 @@ internal object SessionHost : WindowTree.Events {
         activityStarted = false
         pacing.breakContinuity()
         releaseInputs()
+        syncDirectTouchMovementKeepalive()
         exitStopped?.complete(Unit)
         scheduleBackgroundPause()
     }
@@ -535,6 +538,7 @@ internal object SessionHost : WindowTree.Events {
         val menuHandleVisible = uxPrefs.menuHandleVisible
         val hudOpacity = uxPrefs.hudOpacity
         val hudLocked = uxPrefs.hudLocked
+        val directTouchMovementKeepalive = uxPrefs.directTouchMovementKeepalive
         _ui.value =
             SessionUi(
                 title = spec.title,
@@ -558,6 +562,7 @@ internal object SessionHost : WindowTree.Events {
                 hudOpacity = hudOpacity,
                 hudLocked = hudLocked,
                 touchMode = touchMode,
+                directTouchMovementKeepalive = directTouchMovementKeepalive,
                 kbmPresetId = initialPreset.id,
                 kbmOverrides = initialKbmOverrides,
                 gamepadKbmActive = wantGamepadKbm,
@@ -628,6 +633,7 @@ internal object SessionHost : WindowTree.Events {
                 )
             this@SessionHost.tree = tree
             tree.touchMode = _ui.value?.touchMode ?: touchMode
+            syncDirectTouchMovementKeepalive()
             tree.setRtsCameraButton(initialPreset.cameraDragButton)
             val engine =
                 GamepadToKbmEngine(
@@ -856,6 +862,7 @@ internal object SessionHost : WindowTree.Events {
         if (_ui.value?.stage == Stage.Running) {
             perf?.setPlaying()
             syncGamepadKbmRouting()
+            syncDirectTouchMovementKeepalive()
             val diag = diagnostics
             if (diag != null && diag.timeline.markRunning()) {
                 val thermal = perf?.thermalStatus ?: 0
@@ -1178,6 +1185,25 @@ internal object SessionHost : WindowTree.Events {
     }
 
     @MainThread
+    fun setDirectTouchMovementKeepalive(enabled: Boolean) {
+        appContext?.let { SessionUxPrefs.of(it).directTouchMovementKeepalive = enabled }
+        _ui.update { it?.copy(directTouchMovementKeepalive = enabled) }
+        syncDirectTouchMovementKeepalive()
+        log?.line("input: Direct Touch movement keepalive=${if (enabled) "on" else "off"}")
+    }
+
+    @MainThread
+    private fun syncDirectTouchMovementKeepalive() {
+        val current = _ui.value
+        tree?.directTouchMovementKeepaliveEnabled =
+            current?.directTouchMovementKeepalive == true &&
+            current.stage == Stage.Running &&
+            !current.menuOpen &&
+            current.touchMode == TouchMode.Direct &&
+            activityStarted
+    }
+
+    @MainThread
     fun setTouchMode(mode: TouchMode) {
         val previous = _ui.value?.touchMode
         tree?.touchMode = mode
@@ -1195,6 +1221,7 @@ internal object SessionHost : WindowTree.Events {
                 trackpadGuideVisible = ui.trackpadGuideVisible || showGuide,
             )
         }
+        syncDirectTouchMovementKeepalive()
     }
 
     @MainThread
@@ -1419,11 +1446,13 @@ internal object SessionHost : WindowTree.Events {
             }
         }
         syncGamepadKbmRouting()
+        syncDirectTouchMovementKeepalive()
     }
 
     fun closeMenu() {
         _ui.update { it?.copy(menuOpen = false) }
         syncGamepadKbmRouting()
+        syncDirectTouchMovementKeepalive()
     }
 
     /** Ends the session: `wineserver -k`, and the driver takes the process down when the desktop goes. */
@@ -1434,6 +1463,7 @@ internal object SessionHost : WindowTree.Events {
         if (current.stage == Stage.Failed) return exit()
         resumeBackgrounded()
         releaseInputs()
+        tree?.directTouchMovementKeepaliveEnabled = false
         if (current.virtualGamepad) {
             disconnectVirtualGamepad(OVERLAY_GAMEPAD_ID)
             _ui.update { it?.copy(overlayMode = VirtualOverlayMode.Off) }
@@ -1509,6 +1539,7 @@ internal object SessionHost : WindowTree.Events {
 
     private fun releaseSessionResources() {
         resumeBackgrounded()
+        tree?.directTouchMovementKeepaliveEnabled = false
         bootRevealJob?.cancel()
         bootRevealJob = null
         contentSettleJob?.cancel()
