@@ -171,6 +171,15 @@ class VulkanDriverRouterTest {
         assertEquals(File(cacheDir, "wrapper-mesa").path, wrapperEnv["MESA_SHADER_CACHE_DIR"])
         assertEquals(dosPath(File(cacheDir, "wrapper-d3d")), wrapperEnv["DXVK_SHADER_CACHE_PATH"])
         assertEquals(dosPath(File(cacheDir, "wrapper-d3d")), wrapperEnv["VKD3D_SHADER_CACHE_PATH"])
+
+        // Callers without GPU detection must default to the vendor-HAL wrapper
+        // when it is bundled; the session planner still passes explicit Adreno routing.
+        val defaultEnv = engineEnv(paths, rt, prefixDir, cacheDir)
+        assertEquals(File(runtimeDir, "lib/libvulkan_wrapper.so").path, defaultEnv["WINE_ANDROID_VULKAN_HAL"])
+        assertEquals(File(cacheDir, "wrapper").path, defaultEnv["WRAPPER_CACHE_DIR"])
+        assertEquals(File(cacheDir, "wrapper-mesa").path, defaultEnv["MESA_SHADER_CACHE_DIR"])
+        assertEquals(dosPath(File(cacheDir, "wrapper-d3d")), defaultEnv["DXVK_SHADER_CACHE_PATH"])
+        assertEquals(dosPath(File(cacheDir, "wrapper-d3d")), defaultEnv["VKD3D_SHADER_CACHE_PATH"])
     }
 
     @Test
