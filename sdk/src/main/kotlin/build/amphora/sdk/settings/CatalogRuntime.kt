@@ -241,10 +241,10 @@ internal fun MutableList<SettingSpec>.addWindowsSettings() {
                 summary = "Backend implementing Windows thread synchronization primitives.",
                 summaryRes = R.string.amphora_set_sync_summary,
                 rationale =
-                "Auto enables Android fsync (native Proton 11 fsync + memfd_create + lock-free bitmap " +
-                    "multi-wait table bypassing seccomp-blocked futex_waitv, with zero cross-process " +
-                    "mutexes or eventfd overhead). Switch to wineserver to fall back to server-side sync " +
-                    "when diagnosing synchronization bugs.",
+                "Auto enables Android fsync only when memfd_create and FUTEX_WAIT_BITSET are available. " +
+                    "Android multi-wait uses a shared lock-free bitmap table instead of futex_waitv; " +
+                    "if the required syscall is blocked, Wine falls back to wineserver synchronization. " +
+                    "Switch to wineserver when diagnosing synchronization bugs.",
                 rationaleRes = R.string.amphora_set_sync_rationale,
             ),
             targets = listOf("WINEFSYNC", "PROTON_NO_FSYNC"),
