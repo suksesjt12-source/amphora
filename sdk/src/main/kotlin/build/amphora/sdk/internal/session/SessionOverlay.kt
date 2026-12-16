@@ -74,6 +74,8 @@ internal interface OverlayActions {
 
     fun setTouchMode(mode: TouchMode)
 
+    fun setDirectTouchMovementKeepalive(enabled: Boolean)
+
     fun setOverlayMode(mode: VirtualOverlayMode)
 
     fun setKbmPreset(presetId: String)
