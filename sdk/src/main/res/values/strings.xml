@@ -36,6 +36,8 @@
     <string name="amphora_trackpad_guide_keyboard">3-finger tap · Toggle keyboard</string>
     <string name="amphora_trackpad_guide_dismiss">Tap anywhere to continue</string>
     <string name="amphora_menu_touch_direct_hint">Tap/drag to click · 2-finger right-click &amp; scroll · 3-finger keyboard</string>
+    <string name="amphora_direct_touch_keepalive">Pointer movement keepalive</string>
+    <string name="amphora_direct_touch_keepalive_hint">Experimental: moves the pointer left/right every 34 ms; may affect cursor-based game controls.</string>
     <string name="amphora_menu_touch_trackpad_hint">Drag cursor · Tap click · Double-tap drag · 2-finger right/scroll · 3-finger keyboard</string>
     <string name="amphora_menu_touch_rts_hint">Tap/box-select · Pinch zoom · 2-finger drag camera · 2-finger tap right-click</string>
     <string name="amphora_log_tail">Log · tail</string>
