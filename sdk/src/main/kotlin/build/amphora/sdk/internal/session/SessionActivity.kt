@@ -577,6 +577,9 @@ internal class SessionActivity : ComponentActivity() {
 
             override fun setTouchMode(mode: TouchMode) = SessionHost.setTouchMode(mode)
 
+            override fun setDirectTouchMovementKeepalive(enabled: Boolean) =
+                SessionHost.setDirectTouchMovementKeepalive(enabled)
+
             override fun setOverlayMode(mode: VirtualOverlayMode) = SessionHost.setOverlayMode(mode)
 
             override fun setKbmPreset(presetId: String) = SessionHost.setKbmPreset(presetId)
