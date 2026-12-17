@@ -96,7 +96,9 @@ internal class SessionPlanner(
             runtime,
             prefixDir,
             cacheDir,
-            recordShaders = playGame != null,
+            // Recording every game's pipeline during normal play adds avoidable Vulkan work.
+            // Read-only Fossilize pools remain enabled by EngineEnv; recording is opt-in for diagnostics.
+            recordShaders = false,
             selectedDriver = selectedDriver,
             displayHz = effectiveDisplayHz,
         )
