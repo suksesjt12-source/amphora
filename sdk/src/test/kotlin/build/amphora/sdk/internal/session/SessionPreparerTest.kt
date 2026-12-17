@@ -187,7 +187,10 @@ class SessionPreparerTest {
         val pool = FossilizeReplayer.poolDir(paths.gameCache("cool")).apply { mkdirs() }
         val foz = File(pool, "local.foz").apply { writeBytes(ByteArray(128)) }
         val prepared = preparer().prepare(LaunchTarget.Play(game()))
-        assertFalse("normal gameplay must not record shader dumps", prepared.spec.env.containsKey("FOSSILIZE_DUMP_PATH"))
+        assertFalse(
+            "normal gameplay must not record shader dumps",
+            prepared.spec.env.containsKey("FOSSILIZE_DUMP_PATH"),
+        )
         assertEquals(foz.path, prepared.spec.env["FOSSILIZE_DUMP_PATH_READ_ONLY"])
     }
 
