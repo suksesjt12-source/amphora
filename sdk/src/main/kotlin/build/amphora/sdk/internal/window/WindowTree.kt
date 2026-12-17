@@ -353,7 +353,21 @@ internal class WindowTree(
         events.onSetClipboardText(text)
     }
 
-    internal fun surfaceChanged(hwnd: Int, surface: Surface?, opengl: Boolean) {
+    internal fun surfaceChanged(
+        hwnd: Int,
+        surface: Surface?,
+        opengl: Boolean,
+        width: Int = -1,
+        height: Int = -1,
+    ) {
+        // Log only on surface creation/resize, never per frame. This lets us compare
+        // the actual Android Vulkan SurfaceView extent with the Wine desktop size.
+        if (opengl && surface != null && width > 0 && height > 0) {
+            AmphoraLog.i(
+                "client-surface hwnd=${Integer.toHexString(hwnd)} extent=${width}x${height} " +
+                    "desktop=${currentDesktopWidth}x${currentDesktopHeight}",
+            )
+        }
         if (opengl && surface != null && activeClientSurfaces.add(hwnd)) {
             events.onPresentMetricsReset()
             notifyAppContentReady()
@@ -981,7 +995,7 @@ internal class ClientView(context: Context, val window: WineWindow) :
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         voteForRefreshRate()
-        window.tree.surfaceChanged(window.hwnd, holder.surface, true)
+        window.tree.surfaceChanged(window.hwnd, holder.surface, true, width, height)
     }
 
     /**
