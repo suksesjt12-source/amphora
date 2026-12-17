@@ -253,6 +253,10 @@ internal class WindowTree(
     }
 
     override fun onCreateWindow(hwnd: Int, isDesktop: Boolean, opengl: Boolean, parent: Int) {
+        AmphoraLog.w(
+            "window create hwnd=${Integer.toHexString(hwnd)} desktop=$isDesktop " +
+                "opengl=$opengl parent=${Integer.toHexString(parent)}",
+        )
         var win = windows[hwnd]
         if (win == null) {
             val top = top ?: return AmphoraLog.w("window ${Integer.toHexString(hwnd)} before the desktop view")
@@ -285,12 +289,20 @@ internal class WindowTree(
     ) {
         val win = windows[hwnd] ?: return
         win.posChanged(flags, insertAfter, style, client, visible)
+        val desktopDescendant = isDesktopDescendant(win)
+        if (win !== desktop && win.visible && visible.width() >= MIN_APP_WINDOW_PX && visible.height() >= MIN_APP_WINDOW_PX) {
+            AmphoraLog.w(
+                "window pos hwnd=${Integer.toHexString(hwnd)} " +
+                    "parent=${win.parent?.hwnd?.let { Integer.toHexString(it) } ?: "none"} " +
+                    "desktopDescendant=$desktopDescendant size=${visible.width()}x${visible.height()}",
+            )
+        }
         // A virtual desktop takes the size of the display mode a program sets; the view follows.
         if (win === desktop) {
             top?.resize(visible.width(), visible.height())
         } else if (
             !appContentNotified &&
-            isDesktopDescendant(win) &&
+            desktopDescendant &&
             win.visible &&
             visible.width() >= MIN_APP_WINDOW_PX &&
             visible.height() >= MIN_APP_WINDOW_PX
