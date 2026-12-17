@@ -70,14 +70,18 @@ internal fun engineEnv(
             // Mesa-DB packs compiled shaders into bounded DB parts while honoring
             // MESA_SHADER_CACHE_MAX_SIZE (unlike MESA_DISK_CACHE_SINGLE_FILE, which does not evict).
             put("MESA_DISK_CACHE_DATABASE", "1")
-            runtime.manifest.fossilize?.takeIf { recordShaders }?.let { foz ->
+            runtime.manifest.fossilize?.let { foz ->
                 val layerFile = File(runtime.dir, foz.layer)
                 if (layerFile.isFile) {
+                    // Keep Fossilize's read-only pipeline pools available during normal play,
+                    // but do not create a writable recording stream for every game session.
                     put("WINE_ANDROID_VULKAN_LAYER", layerFile.path)
-                    put("FOSSILIZE_DUMP_PATH", FossilizeReplayer.recordPrefix(cacheDir).path)
                     val readOnly = FossilizeReplayer.readOnlyPoolPaths(cacheDir)
                     if (readOnly.isNotEmpty()) {
                         put("FOSSILIZE_DUMP_PATH_READ_ONLY", readOnly.joinToString(":"))
+                    }
+                    if (recordShaders) {
+                        put("FOSSILIZE_DUMP_PATH", FossilizeReplayer.recordPrefix(cacheDir).path)
                     }
                 }
             }
