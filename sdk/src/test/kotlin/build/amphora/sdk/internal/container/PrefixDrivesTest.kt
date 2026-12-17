@@ -37,6 +37,23 @@ class PrefixDrivesTest {
     }
 
     @Test
+    fun `appendManualMount adds selected folder on Y and preserves discovered mounts`() {
+        val primary = temp.newFolder("storage", "emulated", "0")
+        val selected = temp.newFolder("app", "manual-drives", "Y")
+        val discovered = PrefixDrives.assign(primary)
+        val mounts = PrefixDrives.appendManualMount(discovered, selected)
+
+        assertEquals('y', mounts.last().letter)
+        assertEquals(selected.canonicalFile, mounts.last().target)
+        assertEquals(
+            """Y:\\sample.exe""",
+            PrefixDrives.toDosPath(File(selected, "sample.exe"), mounts),
+        )
+        assertEquals(discovered, PrefixDrives.appendManualMount(discovered, null))
+        assertEquals(discovered, PrefixDrives.appendManualMount(discovered, primary))
+    }
+
+    @Test
     fun `toDosPath resolves primary, SD card, symlinked sdcard alias, missing files, and Z fallback`() {
         val primary = temp.newFolder("storage", "emulated", "0")
         val sd = temp.newFolder("storage", "1234-ABCD")
