@@ -290,7 +290,12 @@ internal class WindowTree(
         val win = windows[hwnd] ?: return
         win.posChanged(flags, insertAfter, style, client, visible)
         val desktopDescendant = isDesktopDescendant(win)
-        if (win !== desktop && win.visible && visible.width() >= MIN_APP_WINDOW_PX && visible.height() >= MIN_APP_WINDOW_PX) {
+        if (
+            win !== desktop &&
+            win.visible &&
+            visible.width() >= MIN_APP_WINDOW_PX &&
+            visible.height() >= MIN_APP_WINDOW_PX
+        ) {
             AmphoraLog.w(
                 "window pos hwnd=${Integer.toHexString(hwnd)} " +
                     "parent=${win.parent?.hwnd?.let { Integer.toHexString(it) } ?: "none"} " +
