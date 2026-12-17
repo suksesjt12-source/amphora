@@ -613,8 +613,6 @@ private fun BootStatus(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
-                )
             }
         }
         Spacer(Modifier.height(24.dp))
