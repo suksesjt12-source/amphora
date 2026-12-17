@@ -1,13 +1,13 @@
 {
   "format": 1,
-  "id": "2026.12-m3.36",
-  "channelSeq": 36,
+  "id": "2026.12-m3.37",
+  "channelSeq": 37,
   "shaderCacheUrl": "https://cache.amphora.build",
   "runtime": {
-    "name": "amphora-wine-11.0-de0930c41a68-wp-android-owned-borderless-window2-fex-727948a-gfx-0228a7a8",
-    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/test-amphora-wine-11.0-de0930c41a68-wp-android-owned-borderless-window2-fex-727948a-gfx-0228a7a8/amphora-wine-11.0-de0930c41a68-wp-android-owned-borderless-window2-fex-727948a-gfx-0228a7a8.tar.xz",
-    "sha256": "736735644d7011b22b718a0e08bcc54f91d2ecfb09f0944a0ea6c85a7f66743a",
-    "size": 88265296,
+    "name": "amphora-wine-11.0-a799e6af7fe9-wp-android-owned-borderless-window4-fex-727948a-gfx-0228a7a8",
+    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/test-amphora-wine-11.0-a799e6af7fe9-wp-android-owned-borderless-window4-fex-727948a-gfx-0228a7a8/amphora-wine-11.0-a799e6af7fe9-wp-android-owned-borderless-window4-fex-727948a-gfx-0228a7a8.tar.xz",
+    "sha256": "506d4f7a14db5681ac37bc4bc73e8945559004ac60793e32e71a44f2aff127b5",
+    "size": 88261064,
     "files": 1802,
     "bytes": 615222185
   },
