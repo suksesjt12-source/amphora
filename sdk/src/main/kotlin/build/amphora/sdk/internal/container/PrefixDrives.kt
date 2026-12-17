@@ -64,13 +64,16 @@ internal object PrefixDrives {
                 .getString(MANUAL_DRIVE_Y_PATH, null)
         }.getOrNull()
         val manualDirectory = manualPath?.let(::File)?.takeIf { it.isDirectory }
-        if (manualDirectory != null &&
-            discovered.none { it.letter == MANUAL_DRIVE_LETTER } &&
-            discovered.none { canonicalFile(it.target) == canonicalFile(manualDirectory) }
-        ) {
-            discovered += DriveMount(MANUAL_DRIVE_LETTER, canonicalFile(manualDirectory))
-        }
-        return discovered
+        return appendManualMount(discovered, manualDirectory)
+    }
+
+    /** Adds the optional host-selected folder on Y: without replacing discovered Android volumes. */
+    internal fun appendManualMount(discovered: List<DriveMount>, manualDirectory: File?): List<DriveMount> {
+        val directory = manualDirectory?.takeIf { it.isDirectory } ?: return discovered
+        if (discovered.any { it.letter == MANUAL_DRIVE_LETTER }) return discovered
+        val canonical = canonicalFile(directory)
+        if (discovered.any { canonicalFile(it.target) == canonical }) return discovered
+        return discovered + DriveMount(MANUAL_DRIVE_LETTER, canonical)
     }
 
     /**
