@@ -79,7 +79,7 @@ data class LogLine(val index: Int, val text: String, val kind: LineKind)
 
 /**
  * [lines] as [LogLine]s, reusing [previous]'s entries when [lines] only appended to them (the
- * same first line, and its last line still in place): a followed live log re-reads every second.
+ * same first line, and its last line still in place): a followed live log re-reads every three seconds.
  */
 internal fun classify(lines: List<String>, previous: LogText?): List<LogLine> {
     val old = previous?.entries.orEmpty()
@@ -94,7 +94,7 @@ internal fun classify(lines: List<String>, previous: LogText?): List<LogLine> {
 
 /**
  * One log. Read once; while its session is live and [follow] is on, re-read
- * every second (only when the file grew). Reading stops when nobody watches.
+ * every three seconds (only when the file grew). Reading stops when nobody watches.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
