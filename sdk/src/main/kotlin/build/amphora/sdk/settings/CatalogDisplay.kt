@@ -67,7 +67,8 @@ internal fun MutableList<SettingSpec>.addDisplaySettings() {
             type =
             SettingType.Choice(
                 listOf(
-                    ChoiceOption("1280x720", "1280 × 720"),
+                    ChoiceOption("960x544", "960 × 544 (Balanced)"),
+                    ChoiceOption("1280x720", "1280 × 720 (High)"),
                     ChoiceOption("1600x900", "1600 × 900"),
                     ChoiceOption("1920x1080", "1920 × 1080"),
                     ChoiceOption("1920x1200", "1920 × 1200"),
