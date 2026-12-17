@@ -300,7 +300,7 @@ internal fun BootScreen(
                         Text(
                             "LAUNCHERZ",
                             style = MaterialTheme.typography.titleMedium,
-                            color = colors.text,
+                            color = colors.accent,
                         )
                         Spacer(Modifier.weight(1f))
                     }
