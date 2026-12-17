@@ -124,7 +124,7 @@ class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
                             emit(next)
                         }
                         if (!tail) break
-                        delay(1_000)
+                        delay(LIVE_POLL_INTERVAL_MS)
                     }
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -194,6 +194,7 @@ class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
         const val MAX_LINES = 5_000
         const val MAX_BYTES = 1 shl 20
         const val HEAD_BYTES = 32 * 1024
+        const val LIVE_POLL_INTERVAL_MS = 3_000L
 
         fun readHead(file: File, maxBytes: Int): String = try {
             RandomAccessFile(file, "r").use { raf ->
