@@ -13,7 +13,6 @@ import java.io.RandomAccessFile
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.withContext
 
-/** One session log on disk (Wine's output plus `amphora:` SDK lines). */
 /** Initial bounded view of a log and the byte position it represents. */
 public data class LogSnapshot(
     val lines: List<String>,
@@ -28,6 +27,7 @@ public data class LogAppend(
     val reset: Boolean,
 )
 
+/** One session log on disk (Wine's output plus `amphora:` SDK lines). */
 public data class LogFile(
     /** The session id. */
     val id: String,
