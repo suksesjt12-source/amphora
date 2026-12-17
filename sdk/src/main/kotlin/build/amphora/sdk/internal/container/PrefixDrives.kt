@@ -29,6 +29,11 @@ internal data class DriveMount(val letter: Char, val target: File) {
  * Windows file dialogs see internal storage and SD cards directly.
  */
 internal object PrefixDrives {
+    /** Shared preference contract used by the Android host to register a copied SAF folder. */
+    const val MANUAL_DRIVE_PREFS = "amphora_manual_drive"
+    const val MANUAL_DRIVE_Y_PATH = "y_path"
+    const val MANUAL_DRIVE_LETTER: Char = 'y'
+
     /** Discovers currently mounted storage volumes on Android; returns empty when [context] is null. */
     fun discover(context: Context?): List<DriveMount> {
         if (context == null) return emptyList()
@@ -50,7 +55,22 @@ internal object PrefixDrives {
             val fallback = runCatching { Environment.getExternalStorageDirectory() }.getOrNull()
             if (fallback != null && fallback.isDirectory) primary = fallback
         }
-        return assign(primary, secondary)
+        val discovered = assign(primary, secondary).toMutableList()
+        // LauncherZ's SAF picker mirrors a selected tree into app-private storage,
+        // then records that real filesystem directory here. SAF content:// URIs
+        // themselves are not filesystem paths and must never be passed to Wine.
+        val manualPath = runCatching {
+            context.getSharedPreferences(MANUAL_DRIVE_PREFS, Context.MODE_PRIVATE)
+                .getString(MANUAL_DRIVE_Y_PATH, null)
+        }.getOrNull()
+        val manualDirectory = manualPath?.let(::File)?.takeIf { it.isDirectory }
+        if (manualDirectory != null &&
+            discovered.none { it.letter == MANUAL_DRIVE_LETTER } &&
+            discovered.none { canonicalFile(it.target) == canonicalFile(manualDirectory) }
+        ) {
+            discovered += DriveMount(MANUAL_DRIVE_LETTER, canonicalFile(manualDirectory))
+        }
+        return discovered
     }
 
     /**
