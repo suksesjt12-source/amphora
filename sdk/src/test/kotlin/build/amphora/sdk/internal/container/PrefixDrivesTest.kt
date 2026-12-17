@@ -46,7 +46,7 @@ class PrefixDrivesTest {
         assertEquals('y', mounts.last().letter)
         assertEquals(selected.canonicalFile, mounts.last().target)
         assertEquals(
-            """Y:\\sample.exe""",
+            """Y:\sample.exe""",
             PrefixDrives.toDosPath(File(selected, "sample.exe"), mounts),
         )
         assertEquals(discovered, PrefixDrives.appendManualMount(discovered, null))
