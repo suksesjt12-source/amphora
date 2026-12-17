@@ -146,7 +146,9 @@ class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
                                 lines = lines,
                                 truncated = lines.size >= MAX_LINES,
                                 bytes = offset,
-                                entries = withContext(Dispatchers.Default) { classify(lines, last) },
+                                entries = withContext(Dispatchers.Default) {
+                                    classify(lines, if (appended.reset) null else last)
+                                },
                             )
                             last = next
                             emit(next)
