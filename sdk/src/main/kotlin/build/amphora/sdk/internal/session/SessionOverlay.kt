@@ -150,19 +150,32 @@ internal fun SessionOverlay(
                     lastBootUi?.copy(stage = Stage.Running)
                 }
             bootSnapshot?.let {
-                BootScreen(
-                    ui = it,
-                    actions = actions,
-                    gameRect = gameRect,
-                    floodColor = floodColor,
-                    continuesHostProgress = continuesHostProgress,
-                    onFloodSettled = onFloodSettled,
-                    onRevealed = {
-                        revealed = true
-                        bootVisible = false
-                        onBootRevealed()
-                    },
-                )
+                if (it.stage == Stage.Failed) {
+                    BootScreen(
+                        ui = it,
+                        actions = actions,
+                        gameRect = gameRect,
+                        floodColor = floodColor,
+                        continuesHostProgress = continuesHostProgress,
+                        onFloodSettled = onFloodSettled,
+                        onRevealed = {
+                            revealed = true
+                            bootVisible = false
+                            onBootRevealed()
+                        },
+                    )
+                } else {
+                    GameLoadingScreen(
+                        ui = it,
+                        floodColor = floodColor,
+                        onFloodSettled = onFloodSettled,
+                        onRevealed = {
+                            revealed = true
+                            bootVisible = false
+                            onBootRevealed()
+                        },
+                    )
+                }
             }
         }
         AnimatedVisibility(
