@@ -4,10 +4,10 @@
   "channelSeq": 40,
   "shaderCacheUrl": "https://cache.amphora.build",
   "runtime": {
-    "name": "amphora-wine-11.0-03c8eb1506f9-wp-android-nonclient-view-lifecycle1-fex-727948a-gfx-0228a7a8",
-    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/test-amphora-wine-11.0-03c8eb1506f9-wp-android-nonclient-view-lifecycle1-fex-727948a-gfx-0228a7a8/amphora-wine-11.0-03c8eb1506f9-wp-android-nonclient-view-lifecycle1-fex-727948a-gfx-0228a7a8.tar.xz",
-    "sha256": "a970874fab2a58b9d48761267e5513a8123e9f2cd5b6c55aed17c0476129df82",
-    "size": 88264492,
+    "name": "amphora-wine-11.0-6b25479f04b1-wp-android-root-client-surface1-fex-727948a-gfx-0228a7a8",
+    "url": "https://github.com/suksesjt12-source/amphora-engine/releases/download/test-amphora-wine-11.0-6b25479f04b1-wp-android-root-client-surface1-fex-727948a-gfx-0228a7a8/amphora-wine-11.0-6b25479f04b1-wp-android-root-client-surface1-fex-727948a-gfx-0228a7a8.tar.xz",
+    "sha256": "33c62e682c2a3a081b84574af2b445eb371c3a7fd63043f4cd54098bdf4d4fbf",
+    "size": 88263692,
     "files": 1802,
     "bytes": 615221889
   },
