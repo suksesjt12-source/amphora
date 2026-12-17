@@ -253,6 +253,10 @@ internal class WindowTree(
     }
 
     override fun onCreateWindow(hwnd: Int, isDesktop: Boolean, opengl: Boolean, parent: Int) {
+        AmphoraLog.w(
+            "window create hwnd=${Integer.toHexString(hwnd)} desktop=$isDesktop " +
+                "opengl=$opengl parent=${Integer.toHexString(parent)}",
+        )
         var win = windows[hwnd]
         if (win == null) {
             val top = top ?: return AmphoraLog.w("window ${Integer.toHexString(hwnd)} before the desktop view")
@@ -285,16 +289,34 @@ internal class WindowTree(
     ) {
         val win = windows[hwnd] ?: return
         win.posChanged(flags, insertAfter, style, client, visible)
+        val desktopDescendant = isDesktopDescendant(win)
+        if (
+            win !== desktop &&
+            win.visible &&
+            visible.width() >= MIN_APP_WINDOW_PX &&
+            visible.height() >= MIN_APP_WINDOW_PX
+        ) {
+            AmphoraLog.w(
+                "window pos hwnd=${Integer.toHexString(hwnd)} " +
+                    "parent=${win.parent?.hwnd?.let { Integer.toHexString(it) } ?: "none"} " +
+                    "desktopDescendant=$desktopDescendant size=${visible.width()}x${visible.height()}",
+            )
+        }
         // A virtual desktop takes the size of the display mode a program sets; the view follows.
         if (win === desktop) {
             top?.resize(visible.width(), visible.height())
         } else if (
             !appContentNotified &&
-            win.parent === desktop &&
+            desktopDescendant &&
             win.visible &&
             visible.width() >= MIN_APP_WINDOW_PX &&
             visible.height() >= MIN_APP_WINDOW_PX
         ) {
+            AmphoraLog.w(
+                "app window ready hwnd=${Integer.toHexString(hwnd)} " +
+                    "parent=${win.parent?.hwnd?.let { Integer.toHexString(it) } ?: "none"} " +
+                    "size=${visible.width()}x${visible.height()} ownedOrNested=true",
+            )
             notifyAppContentReady()
         }
     }
@@ -361,6 +383,21 @@ internal class WindowTree(
             activeClientSurfaces.remove(hwnd)
         }
         port.surfaceChanged(hwnd, surface, opengl)
+    }
+
+    /**
+     * Win32 popup/owned windows can be nested below another application window.
+     * They still belong to the Wine desktop and must count as application content.
+     * Keep the Wine parent hierarchy intact; this is detection only.
+     */
+    private fun isDesktopDescendant(window: WineWindow): Boolean {
+        var ancestor = window.parent
+        var depth = 0
+        while (ancestor != null && depth++ < MAX_WINDOW_ANCESTRY) {
+            if (ancestor === desktop) return true
+            ancestor = ancestor.parent
+        }
+        return false
     }
 
     private fun notifyAppContentReady() {
@@ -710,6 +747,7 @@ internal class WindowTree(
         const val SWP_NOZORDER: Int = 0x04
         const val WS_VISIBLE: Int = 0x10000000
         private const val MIN_APP_WINDOW_PX: Int = 64
+        private const val MAX_WINDOW_ANCESTRY: Int = 32
         private const val MAX_TRACKPAD_POINTERS: Int = 10
     }
 }
