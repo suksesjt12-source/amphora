@@ -14,6 +14,20 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.withContext
 
 /** One session log on disk (Wine's output plus `amphora:` SDK lines). */
+/** Initial bounded view of a log and the byte position it represents. */
+public data class LogSnapshot(
+    val lines: List<String>,
+    val offset: Long,
+    val truncated: Boolean,
+)
+
+/** Newly completed lines since a previous byte offset. */
+public data class LogAppend(
+    val lines: List<String>,
+    val nextOffset: Long,
+    val reset: Boolean,
+)
+
 public data class LogFile(
     /** The session id. */
     val id: String,
@@ -93,6 +107,52 @@ public class LogStore internal constructor(
     public suspend fun tail(id: String, maxLines: Int = 500, maxBytes: Int = 256 * 1024): List<String> =
         withContext(io) { tailOf(file(id), maxLines, maxBytes) }
 
+    /**
+     * Reads a bounded initial view and captures its byte offset in the same file operation.
+     * The live follower can then continue from [LogSnapshot.offset] without rereading the tail.
+     */
+    public suspend fun snapshot(id: String, maxLines: Int = 5_000, maxBytes: Int = 1 shl 20): LogSnapshot =
+        withContext(io) { snapshotOf(file(id), maxLines, maxBytes) }
+
+    /**
+     * Reads only newly appended bytes. If the file was truncated/replaced or the unread backlog
+     * exceeds [maxBytes], returns a fresh bounded snapshot and sets [LogAppend.reset].
+     * The cursor advances only through complete newline-terminated records.
+     */
+    public suspend fun readAppend(
+        id: String,
+        offset: Long,
+        maxLines: Int = 5_000,
+        maxBytes: Int = 256 * 1024,
+    ): LogAppend = withContext(io) {
+        val target = file(id)
+        try {
+            RandomAccessFile(target, "r").use { raf ->
+                val length = raf.length()
+                if (offset < 0L || offset > length || length - offset > maxBytes) {
+                    val snapshot = snapshotOf(target, maxLines, 1 shl 20)
+                    return@withContext LogAppend(snapshot.lines, snapshot.offset, reset = true)
+                }
+                if (length == offset) return@withContext LogAppend(emptyList(), offset, reset = false)
+                val count = (length - offset).toInt()
+                val bytes = ByteArray(count)
+                raf.seek(offset)
+                raf.readFully(bytes)
+                val lastNewline = bytes.indexOfLast { it == '\n'.code.toByte() }
+                if (lastNewline < 0) {
+                    // Keep the cursor in place until the writer completes this record.
+                    return@withContext LogAppend(emptyList(), offset, reset = false)
+                }
+                val complete = bytes.copyOfRange(0, lastNewline + 1)
+                val lines = complete.decodeToString().split('\n')
+                    .dropLast(1).map { it.trimEnd('\r') }
+                LogAppend(lines, offset + lastNewline + 1L, reset = false)
+            }
+        } catch (_: IOException) {
+            LogAppend(emptyList(), offset, reset = false)
+        }
+    }
+
     /** Deletes the log of session [id]. */
     public suspend fun delete(id: String) {
         withContext(io) { file(id).delete() }
@@ -113,6 +173,43 @@ public class LogStore internal constructor(
     internal companion object {
         const val SUFFIX = ".log"
         const val KEEP = 20
+
+        /** Captures a bounded tail and its matching byte cursor from one open file handle. */
+        private fun snapshotOf(file: File, maxLines: Int, maxBytes: Int): LogSnapshot {
+            try {
+                RandomAccessFile(file, "r").use { raf ->
+                    val length = raf.length()
+                    var start = (length - maxBytes).coerceAtLeast(0)
+                    val bytes = ByteArray((length - start).toInt())
+                    raf.seek(start)
+                    raf.readFully(bytes)
+                    var lines = bytes.decodeToString().split('\n')
+                    if (start > 0) {
+                        raf.seek(start - 1)
+                        if (raf.read() != '\n'.code) {
+                            val firstNewline = lines.indexOfFirst { it.isEmpty() }
+                            lines = if (firstNewline >= 0) lines.drop(firstNewline + 1) else emptyList()
+                            if (firstNewline >= 0) {
+                                val skipped = bytes.indexOf('\n'.code.toByte())
+                                start += (skipped + 1).coerceAtLeast(0)
+                            } else {
+                                start = length
+                            }
+                        }
+                    }
+                    val completeEnd = bytes.indexOfLast { it == '\n'.code.toByte() }
+                    val cursor = if (completeEnd >= 0) {
+                        // Offset through the last complete record; an unfinished suffix is reread later.
+                        (length - bytes.size + completeEnd + 1L)
+                    } else if (length == 0L) 0L else start
+                    if (lines.lastOrNull()?.isEmpty() == true) lines = lines.dropLast(1)
+                    val result = lines.takeLast(maxLines).map { it.trimEnd('\r') }
+                    return LogSnapshot(result, cursor, length > maxBytes || result.size >= maxLines)
+                }
+            } catch (_: IOException) {
+                return LogSnapshot(emptyList(), 0L, false)
+            }
+        }
 
         /** Reads the end of a file that may be growing. A partial first line is dropped. */
         fun tailOf(file: File, maxLines: Int, maxBytes: Int): List<String> {
