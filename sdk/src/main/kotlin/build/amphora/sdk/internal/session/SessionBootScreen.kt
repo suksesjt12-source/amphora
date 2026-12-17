@@ -104,7 +104,6 @@ import build.amphora.ui.components.ButtonSize
 import build.amphora.ui.components.CoverPalette
 import build.amphora.ui.components.EmberPaths
 import build.amphora.ui.components.GameCover
-import build.amphora.ui.components.LaunchEta
 import build.amphora.ui.components.ProgressStep
 import build.amphora.ui.components.SectionLabel
 import build.amphora.ui.components.StatusDot
@@ -622,15 +621,6 @@ private fun BootStatus(
                     label = stringResource(step.labelRes),
                     state = step.state,
                     detail = step.detailRes?.let { stringResource(it) },
-                )
-            }
-            if (!failed && !ready && ui.bootEstimateMs > 0L) {
-                Spacer(Modifier.height(10.dp))
-                LaunchEta(
-                    since = ui.startedAt,
-                    remainingMs = ui.bootEstimateMs,
-                    measured = ui.estimateMeasured,
-                    firstLaunch = ui.firstLaunch,
                 )
             }
         }
