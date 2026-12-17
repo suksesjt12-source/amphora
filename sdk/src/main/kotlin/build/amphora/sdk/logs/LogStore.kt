@@ -174,37 +174,35 @@ public class LogStore internal constructor(
         const val SUFFIX = ".log"
         const val KEEP = 20
 
-        /** Captures a bounded tail and its matching byte cursor from one open file handle. */
+        /** Captures complete records and their matching byte cursor from one open file handle. */
         private fun snapshotOf(file: File, maxLines: Int, maxBytes: Int): LogSnapshot {
             try {
                 RandomAccessFile(file, "r").use { raf ->
                     val length = raf.length()
-                    var start = (length - maxBytes).coerceAtLeast(0)
+                    val start = (length - maxBytes).coerceAtLeast(0)
                     val bytes = ByteArray((length - start).toInt())
                     raf.seek(start)
                     raf.readFully(bytes)
-                    var lines = bytes.decodeToString().split('\n')
+                    val lastNewline = bytes.indexOfLast { it == '\n'.code.toByte() }
+                    if (lastNewline < 0) {
+                        // No complete record in the bounded window; wait for a newline unless
+                        // the window was truncated, in which case skip the oversized record.
+                        val cursor = if (start > 0) length else 0L
+                        return LogSnapshot(emptyList(), cursor, length > maxBytes)
+                    }
+                    var firstByte = 0
                     if (start > 0) {
                         raf.seek(start - 1)
                         if (raf.read() != '\n'.code) {
-                            val firstNewline = lines.indexOfFirst { it.isEmpty() }
-                            lines = if (firstNewline >= 0) lines.drop(firstNewline + 1) else emptyList()
-                            if (firstNewline >= 0) {
-                                val skipped = bytes.indexOf('\n'.code.toByte())
-                                start += (skipped + 1).coerceAtLeast(0)
-                            } else {
-                                start = length
-                            }
+                            val firstNewline = bytes.indexOf('\n'.code.toByte())
+                            firstByte = if (firstNewline >= 0) firstNewline + 1 else lastNewline + 1
                         }
                     }
-                    val completeEnd = bytes.indexOfLast { it == '\n'.code.toByte() }
-                    val cursor = if (completeEnd >= 0) {
-                        // Offset through the last complete record; an unfinished suffix is reread later.
-                        (length - bytes.size + completeEnd + 1L)
-                    } else if (length == 0L) 0L else start
-                    if (lines.lastOrNull()?.isEmpty() == true) lines = lines.dropLast(1)
-                    val result = lines.takeLast(maxLines).map { it.trimEnd('\r') }
-                    return LogSnapshot(result, cursor, length > maxBytes || result.size >= maxLines)
+                    val complete = bytes.copyOfRange(firstByte, lastNewline + 1)
+                    val lines = complete.decodeToString().split('\n').dropLast(1).map { it.trimEnd('\r') }
+                    val cursor = start + lastNewline + 1L
+                    val result = lines.takeLast(maxLines)
+                    return LogSnapshot(result, cursor, length > maxBytes || lines.size > maxLines)
                 }
             } catch (_: IOException) {
                 return LogSnapshot(emptyList(), 0L, false)
