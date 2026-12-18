@@ -63,9 +63,9 @@ jobs:
         id: sdk_api_snapshot_export
         if: steps.sdk_api_surface.outcome == 'failure'
         env:
-          GH_TOKEN: \${{ github.token }}
-          PR_HEAD_REF: \${{ github.event.pull_request.head.ref }}
-          PR_HEAD_REPO: \${{ github.event.pull_request.head.repo.full_name }}
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           set -euo pipefail
           tools/check-sdk-api.sh --update
