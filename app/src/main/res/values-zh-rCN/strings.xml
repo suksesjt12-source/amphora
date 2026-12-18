@@ -404,7 +404,6 @@
     <string name="log_truncated_banner">… 只读了文件末尾；完整日志请分享出去看</string>
     <string name="log_share_chooser">分享日志</string>
     <string name="log_share_no_app">没有能接收文件的应用</string>
-    <string name="log_read_error">E 读不了日志：%1$s</string>
     <string name="log_btn_report">报告</string>
     <string name="log_report_label">诊断报告</string>
     <string name="log_export_failed">打包诊断日志失败：%1$s</string>
