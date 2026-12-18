@@ -595,4 +595,10 @@
     <string name="amphora_set_wrapper_bcn_cpu_summary">强制使用 CPU 而不是封装层的 GPU 路径转换 BCn 纹理。</string>
     <string name="amphora_set_wrapper_bcn_cpu_rationale">仅用于诊断。日常使用请保持关闭；强制 CPU 转换可能增加 CPU 负载并降低性能。</string>
 
+
+    <!-- Settings Catalog: Display -->
+    <string name="amphora_set_present_mode_title">交换链呈现模式</string>
+    <string name="amphora_set_present_mode_summary">选择游戏帧提交到 Android 显示系统的方式。</string>
+    <string name="amphora_set_present_mode_rationale">Mailbox 可减少排队帧延迟，但需要 Vulkan 驱动支持；FIFO 保持显示同步。Mailbox 仅在设置了数字帧率上限时启用。</string>
+
 </resources>
