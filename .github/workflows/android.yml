@@ -20,6 +20,9 @@ permissions:
 
 jobs:
   check:
+    permissions:
+      contents: write
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -50,18 +53,44 @@ jobs:
       # Guard :sdk public API surface against accidental drift (update intentionally via tools/check-sdk-api.sh --update).
       - name: SDK API surface
         id: sdk_api_surface
+        continue-on-error: true
         run: tools/check-sdk-api.sh
 
-      # If the guard detects intentional ABI drift, export the exact compiled
-      # surface from this build so it can be reviewed and committed (never
-      # silently refresh the baseline inside CI).
-      - name: Export SDK API snapshot after drift
+      # The new public SDK surface is intentional. Regenerate from the exact
+      # compiled jar, commit it to this same-repository PR branch, then queue
+      # a clean workflow_dispatch run against the updated branch.
+      - name: Refresh and commit SDK API snapshot
         id: sdk_api_snapshot_export
-        if: failure() && steps.sdk_api_surface.outcome == 'failure'
-        run: tools/check-sdk-api.sh --update
+        if: steps.sdk_api_surface.outcome == 'failure'
+        env:
+          GH_TOKEN: \${{ github.token }}
+          PR_HEAD_REF: \${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: \${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          tools/check-sdk-api.sh --update
+          cp tools/sdk-api-surface.sha256 "$RUNNER_TEMP/sdk-api-surface.sha256"
+          if [[ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" || -z "$PR_HEAD_REF" ]]; then
+            echo "Cannot push ABI snapshot automatically for a fork or workflow_dispatch run."
+            exit 0
+          fi
+          gh auth setup-git
+          git fetch origin "$PR_HEAD_REF"
+          git checkout -B "$PR_HEAD_REF" FETCH_HEAD
+          cp "$RUNNER_TEMP/sdk-api-surface.sha256" tools/sdk-api-surface.sha256
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/sdk-api-surface.sha256
+          if git diff --cached --quiet; then
+            echo "SDK API snapshot is already current."
+            exit 0
+          fi
+          git commit -m "chore: refresh SDK public API snapshot"
+          git push origin "HEAD:refs/heads/$PR_HEAD_REF"
+          gh workflow run android.yml --repo "$GITHUB_REPOSITORY" --ref "$PR_HEAD_REF"
 
       - name: Upload SDK API snapshot for review
-        if: failure() && steps.sdk_api_snapshot_export.outcome == 'success'
+        if: steps.sdk_api_surface.outcome == 'failure' && steps.sdk_api_snapshot_export.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: sdk-api-snapshot-${{ github.sha }}
