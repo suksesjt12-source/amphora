@@ -600,4 +600,7 @@
     <string name="amphora_set_wrapper_bcn_cpu_title">Force CPU BCn Fallback</string>
     <string name="amphora_set_wrapper_bcn_cpu_summary">Force BCn texture conversion onto the CPU instead of the wrapper\'s GPU path.</string>
     <string name="amphora_set_wrapper_bcn_cpu_rationale">Diagnostic fallback only. Keep disabled for normal use; forcing CPU conversion can increase CPU load and reduce performance.</string>
+    <string name="amphora_set_present_mode_title">Vulkan Present Mode</string>
+    <string name="amphora_set_present_mode_summary">Controls how rendered frames are queued for display.</string>
+    <string name="amphora_set_present_mode_rationale">FIFO preserves every frame and follows display pacing. Mailbox replaces an older waiting frame with the newest one, which can reduce queue latency. Mailbox is enabled only with a numeric frame-rate limit; Follow display and Follow game keep FIFO.</string>
 </resources>
