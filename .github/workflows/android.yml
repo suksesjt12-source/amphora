@@ -22,7 +22,6 @@ jobs:
   check:
     permissions:
       contents: write
-      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -57,8 +56,8 @@ jobs:
         run: tools/check-sdk-api.sh
 
       # The new public SDK surface is intentional. Regenerate from the exact
-      # compiled jar, commit it to this same-repository PR branch, then queue
-      # a clean workflow_dispatch run against the updated branch.
+      # compiled jar and commit it to this same-repository PR branch. The next
+      # PR validation run checks the committed snapshot.
       - name: Refresh and commit SDK API snapshot
         id: sdk_api_snapshot_export
         if: steps.sdk_api_surface.outcome == 'failure'
@@ -88,7 +87,6 @@ jobs:
           fi
           git commit -m "chore: refresh SDK public API snapshot"
           git push origin "HEAD:refs/heads/$PR_HEAD_REF"
-          gh workflow run android.yml --repo "$GITHUB_REPOSITORY" --ref "$PR_HEAD_REF"
 
       - name: Upload SDK API snapshot for review
         if: steps.sdk_api_surface.outcome == 'failure' && steps.sdk_api_snapshot_export.outcome == 'success'
