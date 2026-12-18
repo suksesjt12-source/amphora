@@ -14,18 +14,10 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.withContext
 
 /** Initial bounded view of a log and the byte position it represents. */
-public data class LogSnapshot(
-    val lines: List<String>,
-    val offset: Long,
-    val truncated: Boolean,
-)
+public data class LogSnapshot(val lines: List<String>, val offset: Long, val truncated: Boolean)
 
 /** Newly completed lines since a previous byte offset. */
-public data class LogAppend(
-    val lines: List<String>,
-    val nextOffset: Long,
-    val reset: Boolean,
-)
+public data class LogAppend(val lines: List<String>, val nextOffset: Long, val reset: Boolean)
 
 /** One session log on disk (Wine's output plus `amphora:` SDK lines). */
 public data class LogFile(
