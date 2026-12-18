@@ -79,8 +79,7 @@ internal fun MutableList<SettingSpec>.addDisplaySettings() {
                 summaryRes = R.string.amphora_set_present_mode_summary,
                 rationale =
                 "FIFO preserves every frame and follows display pacing. Mailbox replaces an older waiting frame " +
-                    "with the newest one, which can reduce queue latency. Mailbox is enabled only when Frame Rate " +
-                    "with a numeric frame-rate limit; Follow display and Follow game keep FIFO.",
+                    "with the newest one, which can reduce queue latency. Mailbox is enabled only with a numeric frame-rate limit; Follow display and Follow game keep FIFO.",
                 rationaleRes = R.string.amphora_set_present_mode_rationale,
                 verify = "Session log and in-game frame pacing.",
             ),
