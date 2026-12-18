@@ -6,7 +6,7 @@
 
 Frame generation is not a package that can be enabled by adding a DLL to the BuildStream runtime. Amphora's game image path is a native Vulkan/OpenGL client surface: Wine creates per-window Android surfaces, the game's Vulkan swapchain presents into a `SurfaceView`, and Android SurfaceFlinger composes that layer. The SDK currently tracks presentation cadence and frame timing, but it does not own the game's swapchain images or a post-processing queue.
 
-The most plausible integration point is the native Android presentation path in `wineandroid.drv` (the Proton/Wine source repository), or a Vulkan layer deliberately chained into that path. The Kotlin `:sdk` should initially expose only capability/status and user controls after a working native prototype exists. Do not implement interpolation in `SurfaceHost`: that view scales and hosts content; it does not receive the native Vulkan swapchain pixels.
+The native `wineandroid.drv/present.c` audit narrows this further: its host-side presenter receives each swapchain's `AHardwareBuffer` images and `submit_frame()` attaches the selected image directly to the Android `SurfaceControl` layer with `ASurfaceTransaction_setBuffer`. This is a concrete interception point, but it is not yet a safe FG implementation: interpolation would need its own output `AHardwareBuffer`, explicit acquire/release-fence ownership, per-surface image-pool lifetime, and a scheduler that does not stall the present socket. The most plausible integration point is therefore a narrowly scoped native presenter experiment or a Vulkan layer deliberately chained into that path. The Kotlin `:sdk` should initially expose only capability/status and user controls after a working native prototype exists. Do not implement interpolation in `SurfaceHost`: that view scales and hosts content; it does not receive the native Vulkan swapchain pixels.
 
 ## Current architecture observed
 
@@ -15,6 +15,7 @@ The most plausible integration point is the native Android presentation path in 
 - `RenderInfo` identifies the presented API and translation layer (for example DX9/DXVK), useful for capability telemetry but not sufficient to generate frames.
 - `VulkanDriverRouter` routes Adreno 7xx/8xx to Turnip and non-Adreno devices (including Mali) to the bundled Vulkan wrapper. Its PanVK allowlist is intentionally empty.
 - The runtime build repository packages Proton/Wine, FEX, DXVK and Vulkan components. It is not itself the owner of the Android display compositor or the game's swapchain scheduling.
+- `wineandroid.drv/present.c` retains up to four swapchains per presenter, imports their `AHardwareBuffer` handles, and submits the selected image via `ASurfaceTransaction_setBuffer`; transaction completion and release fences are already tracked. Any generated-image path must integrate with those existing ownership and completion rules rather than bypass them.
 
 ## Mali G57 implications
 
@@ -62,4 +63,4 @@ This is not frame generation. Repeating frames or adjusting presentation cadence
 
 ## Next implementation target
 
-The next code audit should inspect the exact `wineandroid.drv` Vulkan present implementation (swapchain image ownership, acquire/present synchronization, per-surface lifecycle, and existing `VK_KHR_present_wait{,2}` support). The first code change, if justified, should be isolated to an opt-in native prototype with a no-op fallback; it should not modify the SDK's input or driver-routing code.
+The next code change, if justified, should be an opt-in native prototype in `wineandroid.drv/present.c` with a no-op fallback. Before that, verify fence ownership across the producer socket, transaction-completion callback, swapchain destruction, surface recreation, and the `PRESENT_FIFO`/mailbox paths. Do not modify the SDK's input or driver-routing code.
