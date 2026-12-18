@@ -64,3 +64,26 @@ This is not frame generation. Repeating frames or adjusting presentation cadence
 ## Next implementation target
 
 The next code change, if justified, should be an opt-in native prototype in `wineandroid.drv/present.c` with a no-op fallback. Before that, verify fence ownership across the producer socket, transaction-completion callback, swapchain destruction, surface recreation, and the `PRESENT_FIFO`/mailbox paths. Do not modify the SDK's input or driver-routing code.
+
+
+## Deeper native audit: correct ownership boundary
+
+The follow-up inspection of `proton-wine/dlls/wineandroid.drv/vulkan.c` changes the proposed implementation boundary:
+
+- The Wine Vulkan driver owns the actual `VkDevice`, `VkQueue`, `VkImage`, and swapchain allocation. Swapchain AHardwareBuffers are allocated with framebuffer, sampled-image, and composer-overlay usage, then imported into Vulkan through `VK_ANDROID_external_memory_android_hardware_buffer`.
+- The driver already has access to the device dispatch table and creates/imports each swapchain image in the game process. This is the only layer in the current stack that naturally has the Vulkan device/queue context required for a compute pass.
+- The host-side `present.c` is a separate presenter. It receives AHardwareBuffer handles and fences over a Unix socket, then hands buffers to SurfaceControl. It does not own the game's VkDevice or command queue. Creating a second Vulkan device in that host process and trying to sample the app's images would add cross-device synchronization/import requirements and is not an acceptable first prototype.
+- The existing optional Vulkan-layer chain in `vulkan.c` is currently gated for Fossilize capture, not a general production frame-processing layer. It should not be repurposed without redesigning its dispatch and lifetime model.
+
+Therefore, **do not implement optical flow in `present.c`**. The viable first prototype belongs on the Vulkan-device side in `vulkan.c` (or a purpose-built device dispatch layer there), where it can record a compute pass on a queue that owns the images. It must output a separately allocated AHardwareBuffer-backed image and extend the present protocol to distinguish real and generated frames only after the GPU pass, fences, and buffer retirement are proven correct.
+
+## Revised first prototype scope
+
+1. Keep the host presenter unchanged. It remains responsible only for displaying buffers and returning release fences.
+2. In the Vulkan driver, first add feature discovery/telemetry only: physical-device identity, queue family capabilities, sampled/storage image format support, external-memory compatibility, and required synchronization features. No image processing yet.
+3. Add an opt-in compute experiment only after the feature matrix confirms a supported Mali path. Do not assume `VK_FORMAT_R8G8B8A8_UNORM` storage support or a dedicated compute queue; query them.
+4. Use a separate output image/buffer pool with strict maximum count and explicit ownership states. Never overwrite a source swapchain image or retain it past its release point.
+5. Prototype with synthetic motion test images and compare generated output offline before connecting it to the real game's present cadence.
+6. Only then extend the producer/host protocol and implement scheduling. Keep the feature Off by default and preserve the current path when unavailable.
+
+This audit did not implement or enable frame generation. It identifies the correct process boundary and prevents a misleading or unsafe implementation in the host presenter.
