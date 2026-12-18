@@ -74,12 +74,15 @@ internal fun MutableList<SettingSpec>.addDisplaySettings() {
             scope = SettingScope.Both,
             doc = SettingDoc(
                 title = "Vulkan Present Mode",
+                titleRes = R.string.amphora_set_present_mode_title,
                 summary = "Controls how rendered frames are queued for display.",
+                summaryRes = R.string.amphora_set_present_mode_summary,
                 rationale =
                 "FIFO preserves every frame and follows display pacing. Mailbox replaces an older waiting frame " +
                     "with the newest one, which can reduce queue latency. Mailbox is enabled only when Frame Rate " +
                     "is set to a numeric limit (30/45/60/90/120); with Follow display or Follow game, FIFO is kept " +
                     "to avoid uncapped rendering and unnecessary heat.",
+                rationaleRes = R.string.amphora_set_present_mode_rationale,
                 verify = "Session log and in-game frame pacing.",
             ),
             targets = listOf("WINE_ANDROID_PRESENT_MODE (Android Vulkan swapchain)"),
