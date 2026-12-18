@@ -70,6 +70,7 @@ jobs:
           set -euo pipefail
           tools/check-sdk-api.sh --update
           cp tools/sdk-api-surface.sha256 "$RUNNER_TEMP/sdk-api-surface.sha256"
+          git restore tools/sdk-api-surface.sha256
           if [[ "$PR_HEAD_REPO" != "$GITHUB_REPOSITORY" || -z "$PR_HEAD_REF" ]]; then
             echo "Cannot push ABI snapshot automatically for a fork or workflow_dispatch run."
             exit 0
