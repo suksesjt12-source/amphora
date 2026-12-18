@@ -1,6 +1,6 @@
 # :sdk public binary API snapshot (javap -public -constants). Do not edit by hand.
 # Regenerate alongside intentional public API changes: tools/check-sdk-api.sh --update
-sha256:9615be06a65cb023d32f5be29994760564e797bd4c2d9acef86340600873e2b5
+sha256:1e18225b3a1a8490ea7f4d601f8016d524afb2b60892e44db2734d6c93ccb50f
 public final class build.amphora.sdk.AmphoraLocale {
   public final android.content.Context wrap(android.content.Context);
   public final build.amphora.sdk.AppLanguage current(android.content.Context);
@@ -1472,6 +1472,20 @@ public final class build.amphora.sdk.logs.DiagnosticReport {
   public static final int DEFAULT_MAX_ERRORS = 25;
   public static java.lang.String format$default(build.amphora.sdk.logs.DiagnosticReport, java.lang.String, java.lang.String, java.lang.String, int, int, java.lang.Object);
 }
+public final class build.amphora.sdk.logs.LogAppend {
+  public boolean equals(java.lang.Object);
+  public build.amphora.sdk.logs.LogAppend(java.util.List<java.lang.String>, long, boolean);
+  public final boolean component3();
+  public final boolean getReset();
+  public final build.amphora.sdk.logs.LogAppend copy(java.util.List<java.lang.String>, long, boolean);
+  public final java.util.List<java.lang.String> component1();
+  public final java.util.List<java.lang.String> getLines();
+  public final long component2();
+  public final long getNextOffset();
+  public int hashCode();
+  public java.lang.String toString();
+  public static build.amphora.sdk.logs.LogAppend copy$default(build.amphora.sdk.logs.LogAppend, java.util.List, long, boolean, int, java.lang.Object);
+}
 public final class build.amphora.sdk.logs.LogFile {
   public boolean equals(java.lang.Object);
   public build.amphora.sdk.logs.LogFile(java.lang.String, java.io.File, long, long);
@@ -1488,6 +1502,20 @@ public final class build.amphora.sdk.logs.LogFile {
   public java.lang.String toString();
   public static build.amphora.sdk.logs.LogFile copy$default(build.amphora.sdk.logs.LogFile, java.lang.String, java.io.File, long, long, int, java.lang.Object);
 }
+public final class build.amphora.sdk.logs.LogSnapshot {
+  public boolean equals(java.lang.Object);
+  public build.amphora.sdk.logs.LogSnapshot(java.util.List<java.lang.String>, long, boolean);
+  public final boolean component3();
+  public final boolean getTruncated();
+  public final build.amphora.sdk.logs.LogSnapshot copy(java.util.List<java.lang.String>, long, boolean);
+  public final java.util.List<java.lang.String> component1();
+  public final java.util.List<java.lang.String> getLines();
+  public final long component2();
+  public final long getOffset();
+  public int hashCode();
+  public java.lang.String toString();
+  public static build.amphora.sdk.logs.LogSnapshot copy$default(build.amphora.sdk.logs.LogSnapshot, java.util.List, long, boolean, int, java.lang.Object);
+}
 public final class build.amphora.sdk.logs.LogStore {
   public build.amphora.sdk.logs.LogStore(android.content.Context, build.amphora.sdk.internal.AmphoraPaths, kotlin.coroutines.CoroutineContext);
   public final android.net.Uri shareUri(java.lang.String);
@@ -1496,11 +1524,15 @@ public final class build.amphora.sdk.logs.LogStore {
   public final java.lang.Object delete(java.lang.String, kotlin.coroutines.Continuation<? super kotlin.Unit>);
   public final java.lang.Object exportDiagnosticBundle(java.lang.String, java.lang.String, java.lang.String, kotlin.coroutines.Continuation<? super build.amphora.sdk.logs.DiagnosticBundle>);
   public final java.lang.Object list(kotlin.coroutines.Continuation<? super java.util.List<build.amphora.sdk.logs.LogFile>>);
+  public final java.lang.Object readAppend(java.lang.String, long, int, int, kotlin.coroutines.Continuation<? super build.amphora.sdk.logs.LogAppend>);
+  public final java.lang.Object snapshot(java.lang.String, int, int, kotlin.coroutines.Continuation<? super build.amphora.sdk.logs.LogSnapshot>);
   public final java.lang.Object tail(java.lang.String, int, int, kotlin.coroutines.Continuation<? super java.util.List<java.lang.String>>);
   public static final build.amphora.sdk.logs.LogStore$Companion Companion;
   public static final int KEEP = 20;
   public static final java.lang.String SUFFIX = ".log";
   public static java.lang.Object exportDiagnosticBundle$default(build.amphora.sdk.logs.LogStore, java.lang.String, java.lang.String, java.lang.String, kotlin.coroutines.Continuation, int, java.lang.Object);
+  public static java.lang.Object readAppend$default(build.amphora.sdk.logs.LogStore, java.lang.String, long, int, int, kotlin.coroutines.Continuation, int, java.lang.Object);
+  public static java.lang.Object snapshot$default(build.amphora.sdk.logs.LogStore, java.lang.String, int, int, kotlin.coroutines.Continuation, int, java.lang.Object);
   public static java.lang.Object tail$default(build.amphora.sdk.logs.LogStore, java.lang.String, int, int, kotlin.coroutines.Continuation, int, java.lang.Object);
 }
 public final class build.amphora.sdk.logs.LogStore$Companion {

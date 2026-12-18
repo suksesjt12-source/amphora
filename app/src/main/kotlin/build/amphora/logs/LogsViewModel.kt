@@ -79,7 +79,7 @@ data class LogLine(val index: Int, val text: String, val kind: LineKind)
 
 /**
  * [lines] as [LogLine]s, reusing [previous]'s entries when [lines] only appended to them (the
- * same first line, and its last line still in place): a followed live log re-reads every second.
+ * same first line, and its last line still in place): a followed live log re-reads every three seconds.
  */
 internal fun classify(lines: List<String>, previous: LogText?): List<LogLine> {
     val old = previous?.entries.orEmpty()
@@ -94,7 +94,7 @@ internal fun classify(lines: List<String>, previous: LogText?): List<LogLine> {
 
 /**
  * One log. Read once; while its session is live and [follow] is on, re-read
- * every second (only when the file grew). Reading stops when nobody watches.
+ * every three seconds (only when the file grew). Reading stops when nobody watches.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
@@ -116,15 +116,43 @@ class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
         combine(live, follow, reloads) { live, follow, _ -> live && follow }
             .flatMapLatest { tail ->
                 flow {
+                    val initial = graph.sdk.logs.snapshot(id, MAX_LINES, MAX_BYTES)
+                    var lines = initial.lines
+                    var offset = initial.offset
                     var last: LogText? = null
-                    while (true) {
-                        val next = read(last)
-                        if (next != null) {
+                    val first = LogText(
+                        lines = lines,
+                        truncated = initial.truncated,
+                        bytes = offset,
+                        entries = withContext(Dispatchers.Default) { classify(lines, null) },
+                    )
+                    last = first
+                    emit(first)
+                    if (tail) {
+                        while (true) {
+                            delay(LIVE_POLL_INTERVAL_MS)
+                            val appended = graph.sdk.logs.readAppend(id, offset, MAX_LINES, APPEND_MAX_BYTES)
+                            if (appended.reset) {
+                                lines = appended.lines
+                                offset = appended.nextOffset
+                            } else if (appended.lines.isNotEmpty()) {
+                                lines = (lines + appended.lines).takeLast(MAX_LINES)
+                                offset = appended.nextOffset
+                            } else {
+                                offset = appended.nextOffset
+                                continue
+                            }
+                            val next = LogText(
+                                lines = lines,
+                                truncated = lines.size >= MAX_LINES,
+                                bytes = offset,
+                                entries = withContext(Dispatchers.Default) {
+                                    classify(lines, if (appended.reset) null else last)
+                                },
+                            )
                             last = next
                             emit(next)
                         }
-                        if (!tail) break
-                        delay(1_000)
                     }
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -176,24 +204,12 @@ class LogViewModel(private val graph: AppGraph, val id: String) : ViewModel() {
         "${info.manufacturer} ${info.model} ($details)"
     } ?: "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
 
-    /** Null when the file has not changed since [previous]. */
-    private suspend fun read(previous: LogText?): LogText? {
-        val file = graph.sdk.logs.file(id)
-        val bytes = withContext(Dispatchers.IO) { file.length() }
-        if (previous != null && bytes == previous.bytes) return null
-        return try {
-            val lines = graph.sdk.logs.tail(id, MAX_LINES, MAX_BYTES)
-            val entries = withContext(Dispatchers.Default) { classify(lines, previous) }
-            LogText(lines, truncated = bytes > MAX_BYTES || lines.size >= MAX_LINES, bytes = bytes, entries = entries)
-        } catch (e: IOException) {
-            LogText(listOf(graph.string(R.string.log_read_error, e.message ?: "")), truncated = false, bytes = bytes)
-        }
-    }
-
     private companion object {
         const val MAX_LINES = 5_000
         const val MAX_BYTES = 1 shl 20
+        const val APPEND_MAX_BYTES = 256 * 1024
         const val HEAD_BYTES = 32 * 1024
+        const val LIVE_POLL_INTERVAL_MS = 3_000L
 
         fun readHead(file: File, maxBytes: Int): String = try {
             RandomAccessFile(file, "r").use { raf ->

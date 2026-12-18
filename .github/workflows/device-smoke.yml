@@ -54,14 +54,19 @@ jobs:
         run: ./gradlew --console=plain assembleDebug
 
       - name: Configure OCI SSH key
+        id: oci
         env:
           OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
           OCI_HOST: ${{ secrets.OCI_HOST }}
         run: |
           if [ -z "$OCI_HOST" ] || [ -z "$OCI_SSH_KEY" ]; then
-            echo "OCI_HOST / OCI_SSH_KEY secrets are not configured" >&2
-            exit 1
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OCI_HOST / OCI_SSH_KEY are not configured; cloud device smoke tests are skipped."
+            echo "### Cloud device smoke tests skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Configure OCI_HOST and OCI_SSH_KEY repository secrets to enable the cloud tests." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/oci_ci_ed25519
           chmod 600 ~/.ssh/oci_ci_ed25519
@@ -77,6 +82,7 @@ jobs:
           chmod 600 ~/.ssh/config
 
       - name: Run cloud device smoke tests
+        if: steps.oci.outputs.available == 'true'
         id: smoke
         env:
           SUITE: ${{ inputs.suite || 'cloud' }}

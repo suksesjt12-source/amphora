@@ -64,7 +64,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -105,13 +104,11 @@ import build.amphora.ui.components.ButtonSize
 import build.amphora.ui.components.CoverPalette
 import build.amphora.ui.components.EmberPaths
 import build.amphora.ui.components.GameCover
-import build.amphora.ui.components.LaunchEta
 import build.amphora.ui.components.ProgressStep
 import build.amphora.ui.components.SectionLabel
 import build.amphora.ui.components.StatusDot
 import build.amphora.ui.components.StepState
 import build.amphora.ui.components.Tone
-import build.amphora.ui.components.Wordmark
 import build.amphora.ui.components.defaultCoverPalette
 import build.amphora.ui.components.drawEmber
 import build.amphora.ui.components.extractCoverPalette
@@ -183,10 +180,8 @@ internal fun BootScreen(
     val failed = ui.stage == Stage.Failed
     val ready = ui.stage == Stage.Running
     val seed = ui.gameId ?: ui.title
-    var showLog by rememberSaveable { mutableStateOf(false) }
-    val logVisible = failed || showLog
-    // The log keeps its layout (and its lines) until its exit animation has finished, so hiding
-    // it slides it away instead of snapping the column the moment the button is pressed.
+    // Keep diagnostics out of the normal loading path; reveal them automatically on failure.
+    val logVisible = failed
     val logState = remember { MutableTransitionState(logVisible) }
     logState.targetState = logVisible
     val logLaidOut = logState.currentState || logState.targetState
@@ -302,9 +297,12 @@ internal fun BootScreen(
                         .padding(horizontal = 32.dp, vertical = 24.dp),
                 ) {
                     Row(Modifier.bootItem(motion, 0), verticalAlignment = Alignment.CenterVertically) {
-                        Wordmark()
+                        Text(
+                            "LAUNCHERZ",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.accent,
+                        )
                         Spacer(Modifier.weight(1f))
-                        Elapsed(ui.launchedAt, running = !failed && !ready)
                     }
                     Spacer(Modifier.height(24.dp))
                     BoxWithConstraints(
@@ -339,8 +337,6 @@ internal fun BootScreen(
                                         BootStatus(
                                             ui = ui,
                                             steps = steps,
-                                            showLog = showLog,
-                                            onToggleLog = { showLog = !showLog },
                                             motion = motion,
                                             modifier = Modifier.weight(
                                                 1f,
@@ -397,8 +393,6 @@ internal fun BootScreen(
                                 BootStatus(
                                     ui = ui,
                                     steps = steps,
-                                    showLog = showLog,
-                                    onToggleLog = { showLog = !showLog },
                                     motion = motion,
                                     modifier = Modifier.fillMaxWidth(),
                                     actions = actions,
@@ -580,8 +574,6 @@ internal fun portalRect(anchor: Rect?, gameRect: Rect?, size: Size, p: Float): R
 @Composable
 private fun BootStatus(
     ui: SessionUi,
-    showLog: Boolean,
-    onToggleLog: () -> Unit,
     steps: List<BootRow>,
     motion: BootMotion,
     modifier: Modifier,
@@ -620,13 +612,6 @@ private fun BootStatus(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    "${ui.desktop.width}×${ui.desktop.height} · ${ui.graphicsStack}",
-                    style = Amphora.type.monoSmall,
-                    color = colors.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -636,15 +621,6 @@ private fun BootStatus(
                     label = stringResource(step.labelRes),
                     state = step.state,
                     detail = step.detailRes?.let { stringResource(it) },
-                )
-            }
-            if (!failed && !ready && ui.bootEstimateMs > 0L) {
-                Spacer(Modifier.height(10.dp))
-                LaunchEta(
-                    since = ui.startedAt,
-                    remainingMs = ui.bootEstimateMs,
-                    measured = ui.estimateMeasured,
-                    firstLaunch = ui.firstLaunch,
                 )
             }
         }
@@ -665,25 +641,13 @@ private fun BootStatus(
                     icon = OverlayIcons.Close,
                 )
             } else {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AmphoraButton(
-                        stringResource(if (showLog) R.string.amphora_btn_hide_log else R.string.amphora_btn_show_log),
-                        onClick = onToggleLog,
-                        kind = if (showLog) ButtonKind.Secondary else ButtonKind.Ghost,
-                        icon = OverlayIcons.Terminal,
-                        enabled = !ready,
-                    )
-                    AmphoraButton(
-                        stringResource(R.string.amphora_btn_cancel),
-                        onClick = actions::end,
-                        kind = ButtonKind.Ghost,
-                        icon = OverlayIcons.Close,
-                        enabled = !ready,
-                    )
-                }
+                AmphoraButton(
+                    stringResource(R.string.amphora_btn_cancel),
+                    onClick = actions::end,
+                    kind = ButtonKind.Ghost,
+                    icon = OverlayIcons.Close,
+                    enabled = !ready,
+                )
             }
         }
     }
