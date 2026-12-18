@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import build.amphora.sdk.internal.AmphoraLog
 import kotlin.math.floor
 import kotlin.math.min
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -188,7 +187,6 @@ internal class SurfaceHost(context: Context) : ViewGroup(context) {
 
     private var content: View? = null
     private val presents = PresentTracker()
-    private var lastGeometryLog: String? = null
 
     private val _transform = MutableStateFlow<SurfaceTransform?>(null)
     val transformFlow: StateFlow<SurfaceTransform?> = _transform.asStateFlow()
@@ -250,14 +248,5 @@ internal class SurfaceHost(context: Context) : ViewGroup(context) {
         view.translationY = t.offsetY
         transform = t
         _transform.value = t
-        // Log only when geometry changes; never emit per-frame diagnostics.
-        val geometry =
-            "display-geometry host=${right - left}x${bottom - top} " +
-                "desktop=${view.measuredWidth}x${view.measuredHeight} " +
-                "scale=${t.scaleX}x${t.scaleY} offset=${t.offsetX},${t.offsetY} mode=${mode.key}"
-        if (geometry != lastGeometryLog) {
-            lastGeometryLog = geometry
-            AmphoraLog.i(geometry)
-        }
     }
 }
